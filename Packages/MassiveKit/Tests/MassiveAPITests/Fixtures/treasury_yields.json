@@ -1,0 +1,9 @@
+{
+  "count": 2,
+  "request_id": 1,
+  "results": [
+    { "date": "2025-06-02", "yield_1_month": 4.31, "yield_3_month": 4.35, "yield_1_year": 4.12, "yield_2_year": 3.94, "yield_5_year": 4.02, "yield_10_year": 4.44, "yield_30_year": 4.95 },
+    { "date": "2025-05-30", "yield_10_year": 4.41 }
+  ],
+  "status": "OK"
+}

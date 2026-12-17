@@ -1,0 +1,146 @@
+import Foundation
+import Testing
+@testable import MassiveAPI
+import MassiveShared
+
+struct DecodingTests {
+    private func fixture(_ name: String) throws -> Data {
+        let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
+        return try Data(contentsOf: url)
+    }
+
+    @Test func treasuryYields() throws {
+        let response = try JSONDecoder().decode(MassiveListResponse<TreasuryYieldDTO>.self, from: fixture("treasury_yields"))
+        #expect(response.results.count == 2)
+        #expect(response.results[0].yield10Year == 4.44)
+        #expect(response.results[1].yield1Month == nil)
+    }
+
+    @Test func inflation() throws {
+        let response = try JSONDecoder().decode(MassiveListResponse<InflationDTO>.self, from: fixture("inflation"))
+        #expect(response.results.first?.cpiYearOverYear == 3.18)
+    }
+
+    @Test func inflationExpectations() throws {
+        let response = try JSONDecoder().decode(MassiveListResponse<InflationExpectationsDTO>.self, from: fixture("inflation_expectations"))
+        #expect(response.results.count == 2)
+        #expect(response.results[0].market10Year == 2.36)
+        // Model estimates are monthly, so daily rows may omit them.
+        #expect(response.results[0].model1Year == nil)
+        #expect(response.results[1].model30Year == 3)
+    }
+
+    @Test func laborMarket() throws {
+        let response = try JSONDecoder().decode(MassiveListResponse<LaborMarketDTO>.self, from: fixture("labor_market"))
+        let reading = try #require(response.results.first)
+        #expect(reading.unemploymentRate == 4.2)
+        #expect(reading.jobOpenings == 8098)
+        #expect(reading.avgHourlyEarnings == 35.06)
+    }
+
+    @Test func fundingConditions() throws {
+        let response = try JSONDecoder().decode(MassiveListResponse<FundingConditionsDTO>.self, from: fixture("funding_conditions"))
+        let day = try #require(response.results.first)
+        #expect(day.securedOvernightFinancingRate == 4.31)
+        #expect(day.fedFundsTargetUpper == 4.5)
+        #expect(day.fedOvernightReverseRepoTreasuryAmount == 214.5)
+        #expect(day.nonfinancialCommercialPaper90dRate == 4.34)
+    }
+
+    @Test func conversion() throws {
+        let dto = try JSONDecoder().decode(CurrencyConversionDTO.self, from: fixture("conversion"))
+        #expect(dto.converted == 73.14)
+        #expect(dto.last?.timestamp == 1_605_555_313_000)
+    }
+
+    @Test func forexPreviousClose() throws {
+        let response = try JSONDecoder().decode(MassiveListResponse<AggregateBarDTO>.self, from: fixture("forex_prev"))
+        #expect(response.results.first?.ticker == "C:EURUSD")
+        #expect(response.results.first?.close == 1.06206)
+    }
+
+    @Test func stockAggregates() throws {
+        let response = try JSONDecoder().decode(MassiveListResponse<AggregateBarDTO>.self, from: fixture("stock_aggs"))
+        #expect(response.results.count == 2)
+        #expect(response.nextURL != nil)
+    }
+
+    @Test func stockSnapshot() throws {
+        let response = try JSONDecoder().decode(StockSnapshotResponseDTO.self, from: fixture("stock_snapshot"))
+        #expect(response.ticker.ticker == "AAPL")
+        #expect(response.ticker.lastTrade?.price == 120.47)
+        #expect(response.ticker.prevDay?.close == 119.49)
+    }
+
+    @Test func multiTickerSnapshot() throws {
+        let json = Data(#"""
+        {"status":"OK","count":2,"tickers":[
+          {"ticker":"AAPL","todaysChangePerc":0.82,"day":{"c":120.42},"prevDay":{"c":119.49}},
+          {"ticker":"MSFT","todaysChangePerc":-0.5,"lastTrade":{"p":410.1}}
+        ]}
+        """#.utf8)
+        let response = try JSONDecoder().decode(StockSnapshotsResponseDTO.self, from: json)
+        #expect(response.tickers.map(\.ticker) == ["AAPL", "MSFT"])
+        #expect(response.tickers[1].lastTrade?.price == 410.1)
+
+        let empty = try JSONDecoder().decode(StockSnapshotsResponseDTO.self, from: Data(#"{"status":"OK","count":0}"#.utf8))
+        #expect(empty.tickers.isEmpty)
+    }
+
+    @Test func emptyResultsDecodesAsEmptyArray() throws {
+        let json = Data(#"{"status":"OK","request_id":"x"}"#.utf8)
+        let response = try JSONDecoder().decode(MassiveListResponse<AggregateBarDTO>.self, from: json)
+        #expect(response.results.isEmpty)
+    }
+}
+
+struct EndpointTests {
+    private let base = URL(string: "https://api.massive.com")!
+
+    @Test func dailyBarsURL() throws {
+        let from = Date(timeIntervalSince1970: 1_577_941_200)
+        let to = Date(timeIntervalSince1970: 1_578_027_600)
+        let url = try #require(StocksAPI.dailyBars(ticker: "AAPL", from: from, to: to).url(relativeTo: base))
+        #expect(url.absoluteString == "https://api.massive.com/v2/aggs/ticker/AAPL/range/1/day/2020-01-02/2020-01-03?adjusted=true&sort=asc")
+    }
+
+    @Test func treasuryYieldsURL() throws {
+        let url = try #require(EconomyAPI.treasuryYields(limit: 5).url(relativeTo: base))
+        #expect(url.absoluteString == "https://api.massive.com/fed/v1/treasury-yields?sort=date.desc&limit=5")
+    }
+
+    @Test func newEconomyURLs() throws {
+        #expect(EconomyAPI.inflationExpectations(limit: 3).url(relativeTo: base)?.absoluteString
+            == "https://api.massive.com/fed/v1/inflation-expectations?sort=date.desc&limit=3")
+        #expect(EconomyAPI.laborMarket(limit: 3).url(relativeTo: base)?.absoluteString
+            == "https://api.massive.com/fed/v1/labor-market?sort=date.desc&limit=3")
+        #expect(EconomyAPI.fundingConditions(limit: 3).url(relativeTo: base)?.absoluteString
+            == "https://api.massive.com/fed/v1/funding-conditions?sort=date.desc&limit=3")
+    }
+
+    @Test func stockBatchURLs() throws {
+        let snapshots = try #require(StocksAPI.snapshots(tickers: ["AAPL", "BRK.B"]).url(relativeTo: base))
+        #expect(snapshots.absoluteString == "https://api.massive.com/v2/snapshot/locale/us/markets/stocks/tickers?tickers=AAPL,BRK.B")
+
+        let day = Date(timeIntervalSince1970: 1_765_929_600) // 2025-12-17 00:00 UTC
+        let grouped = try #require(StocksAPI.groupedDaily(date: day).url(relativeTo: base))
+        #expect(grouped.absoluteString == "https://api.massive.com/v2/aggs/grouped/locale/us/market/stocks/2025-12-17?adjusted=true")
+    }
+
+    @Test func cachePolicies() {
+        let day = Date(timeIntervalSince1970: 1_765_929_600)
+        #expect(StocksAPI.snapshots(tickers: ["AAPL"]).cachePolicy == .live)
+        #expect(StocksAPI.snapshot(ticker: "AAPL").cachePolicy == .live)
+        #expect(StocksAPI.dailyBars(ticker: "AAPL", from: day, to: day).cachePolicy == .intraday)
+        #expect(StocksAPI.groupedDaily(date: day).cachePolicy == .daily)
+        #expect(ForexAPI.conversion(from: "USD", to: "EUR", amount: 1).cachePolicy == .live)
+        #expect(ForexAPI.previousClose(from: "EUR", to: "USD").cachePolicy == .hourly)
+        #expect(EconomyAPI.fundingConditions().cachePolicy == .daily)
+        #expect(EconomyAPI.laborMarket().cachePolicy == .daily)
+    }
+
+    @Test func forexPrevURL() throws {
+        let url = try #require(ForexAPI.previousClose(from: "EUR", to: "USD").url(relativeTo: base))
+        #expect(url.absoluteString == "https://api.massive.com/v2/aggs/ticker/C:EURUSD/prev")
+    }
+}
