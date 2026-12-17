@@ -9,8 +9,11 @@ A SwiftUI app for iOS, macOS and visionOS that shows U.S. stock prices, crypto p
 - A watchlist in the style of Apple's Stocks app: symbol, company name, price and daily change.
 - A search bar that filters the list by symbol or company name, and can look up any other ticker.
 - A detail screen with the quote, a 30-day price chart, session figures and daily closes.
-<img width="326" height="742" alt="Screenshot 2026-12-17 at 11 27 26 AM" src="https://github.com/user-attachments/assets/3f18d5ca-8a71-4feb-bbc2-561e629cdb1d" />
-<img width="341" height="742" alt="Screenshot 2026-12-17 at 11 27 43 AM" src="https://github.com/user-attachments/assets/2c4bdf28-318b-4291-ad23-3d1cc10c90ef" />
+
+<img width="660" height="1362" alt="IMG_0891" src="https://github.com/user-attachments/assets/1eb0bcc3-fec1-4c5a-9356-6eeb85fbe83d" />
+<img width="660" height="1354" alt="IMG_0890" src="https://github.com/user-attachments/assets/8fac6f8c-2116-4053-943f-c5a9685ecc15" />
+
+
 
 ### Crypto
 - A watchlist of 12 major crypto assets priced in U.S. dollars (Bitcoin, Ethereum, Solana, XRP, Dogecoin and more), with the same layout as Stocks.
@@ -19,14 +22,14 @@ A SwiftUI app for iOS, macOS and visionOS that shows U.S. stock prices, crypto p
 - Crypto trades around the clock, so days are UTC calendar days and there are no weekend gaps.
 - Low-priced coins show extra decimals (e.g. DOGE at 0.1298).
 
+
 **Data:** crypto requires a Massive Currencies plan.
 - **Currencies Starter or higher:** live prices, loaded for the whole watchlist in one request.
 - **Currencies Basic:** prices are the last completed UTC day's close, compared with the day before. They come from Massive's market-wide daily summary, so the whole watchlist still costs only about two requests.
 
-<!-- Add Crypto screenshots here, e.g.
-<img width="330" alt="Crypto watchlist" src="…" />
-<img width="330" alt="Crypto detail" src="…" />
--->
+<img width="660" height="1352" alt="IMG_0893" src="https://github.com/user-attachments/assets/c63bf23d-f818-49e5-99f0-cf6f4c50aba8" />
+<img width="660" height="1353" alt="IMG_0892" src="https://github.com/user-attachments/assets/d4c8c0d1-53f5-4cb9-8ba8-f1e605c0ae2a" />
+
 
 ### Economic Data
 Five Federal Reserve datasets, each with a list of recent observations and a detail screen per observation:
@@ -36,14 +39,15 @@ Five Federal Reserve datasets, each with a list of recent observations and a det
 - Labor Market
 - Funding Conditions
 
-<img width="343" height="742" alt="Screenshot 2026-12-17 at 11 28 17 AM" src="https://github.com/user-attachments/assets/abf2906a-9421-48f7-9c94-0cfc1dcb57c2" />
-<img width="332" height="742" alt="Screenshot 2026-12-17 at 11 28 04 AM" src="https://github.com/user-attachments/assets/cb40847c-84f0-4646-9a7b-a170b5ada3bc" />
+<img width="660" height="1353" alt="IMG_0895" src="https://github.com/user-attachments/assets/4a178695-aac9-47e2-ac4f-e198b68fe4ea" />
+<img width="660" height="1279" alt="IMG_0894" src="https://github.com/user-attachments/assets/cd94051b-7c0f-403b-a799-b2a14fc30627" />
+
 
 ### Currency
 - A currency converter. It saves the latest rate for each pair, so changing the amount needs no new request, and conversions keep working offline using the last saved rate.
 - Previous-session quotes for the major currency pairs.
 
-<img width="338" height="742" alt="Screenshot 2026-12-17 at 11 28 28 AM" src="https://github.com/user-attachments/assets/78a4c4fe-1a2c-40bb-bf13-e39b101af957" />
+<img width="660" height="1357" alt="IMG_0896" src="https://github.com/user-attachments/assets/cb80fc52-9ddb-4b9d-ae06-3114418023f2" />
 
 
 ### Settings
