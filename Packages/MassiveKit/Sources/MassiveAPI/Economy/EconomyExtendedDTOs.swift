@@ -1,3 +1,10 @@
+//
+//  EconomyExtendedDTOs.swift
+//  MassiveAPI
+//
+//  Created by Navneet Verma on 12/10/26.
+//
+
 import Foundation
 
 /// A daily inflation expectations observation. Values are annualized percentages.

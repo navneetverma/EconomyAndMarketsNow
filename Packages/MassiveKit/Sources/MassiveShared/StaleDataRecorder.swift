@@ -1,3 +1,10 @@
+//
+//  StaleDataRecorder.swift
+//  MassiveShared
+//
+//  Created by Navneet Verma on 12/13/26.
+//
+
 import Foundation
 
 /// Reports, back to whoever started a load, that saved data was shown because a live request failed.

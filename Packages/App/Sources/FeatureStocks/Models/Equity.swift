@@ -1,3 +1,10 @@
+//
+//  Equity.swift
+//  FeatureStocks
+//
+//  Created by Navneet Verma on 12/11/26.
+//
+
 import Foundation
 
 /// A stock in the watchlist.

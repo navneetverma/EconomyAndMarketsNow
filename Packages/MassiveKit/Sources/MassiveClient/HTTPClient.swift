@@ -1,3 +1,10 @@
+//
+//  HTTPClient.swift
+//  MassiveClient
+//
+//  Created by Navneet Verma on 12/3/26.
+//
+
 import Foundation
 import MassiveShared
 

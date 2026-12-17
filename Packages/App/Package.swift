@@ -20,7 +20,8 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../MassiveKit"),
-        .package(path: "../Bedrock")
+        .package(path: "../Bedrock"),
+        .package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "0.65.1")
     ],
     targets: [
         .target(
@@ -29,6 +30,7 @@ let package = Package(
                 "Shared",
                 "DesignSystem",
                 "FeatureStocks",
+                "FeatureCrypto",
                 "FeatureEconomy",
                 "FeatureCurrency",
                 "FeatureSettings",
@@ -36,7 +38,8 @@ let package = Package(
                 .product(name: "MassiveAuth", package: "MassiveKit"),
                 .product(name: "ResponseCache", package: "Bedrock")
             ],
-            swiftSettings: uiSettings
+            swiftSettings: uiSettings,
+            plugins: [.plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")]
         ),
         .target(
             name: "Shared",
@@ -48,8 +51,18 @@ let package = Package(
         ),
         .target(name: "DesignSystem", swiftSettings: uiSettings),
         .target(
+            name: "MarketUI",
+            dependencies: ["Shared", "DesignSystem"],
+            swiftSettings: uiSettings
+        ),
+        .target(
             name: "FeatureStocks",
-            dependencies: featureDependencies,
+            dependencies: featureDependencies + ["MarketUI"],
+            swiftSettings: uiSettings
+        ),
+        .target(
+            name: "FeatureCrypto",
+            dependencies: featureDependencies + ["MarketUI"],
             swiftSettings: uiSettings
         ),
         .target(
@@ -76,6 +89,8 @@ let package = Package(
             name: "FeatureTests",
             dependencies: [
                 "FeatureStocks",
+                "FeatureCrypto",
+                "MarketUI",
                 "FeatureEconomy",
                 "FeatureCurrency",
                 "FeatureSettings",

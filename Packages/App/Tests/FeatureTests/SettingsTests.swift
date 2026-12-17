@@ -1,3 +1,10 @@
+//
+//  SettingsTests.swift
+//  FeatureTests
+//
+//  Created by Navneet Verma on 12/9/26.
+//
+
 import Testing
 @testable import FeatureSettings
 import MassiveAuth

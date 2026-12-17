@@ -1,3 +1,10 @@
+//
+//  CachingHTTPClient.swift
+//  MassiveClient
+//
+//  Created by Navneet Verma on 12/13/26.
+//
+
 import Foundation
 import MassiveShared
 import ResponseCache

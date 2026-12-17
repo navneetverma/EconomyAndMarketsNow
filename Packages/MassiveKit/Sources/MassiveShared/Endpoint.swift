@@ -1,3 +1,10 @@
+//
+//  Endpoint.swift
+//  MassiveShared
+//
+//  Created by Navneet Verma on 12/2/26.
+//
+
 import Foundation
 
 /// HTTP methods used by the Massive REST API.

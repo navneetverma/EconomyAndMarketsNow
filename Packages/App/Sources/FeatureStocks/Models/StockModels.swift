@@ -1,4 +1,12 @@
+//
+//  StockModels.swift
+//  FeatureStocks
+//
+//  Created by Navneet Verma on 12/6/26.
+//
+
 import Foundation
+import MarketUI
 
 /// The latest quote for a stock.
 nonisolated public struct StockQuote: Equatable, Sendable {
@@ -34,26 +42,6 @@ nonisolated public struct StockQuote: Equatable, Sendable {
         self.volume = volume
         self.previousClose = previousClose
         self.isPreviousClose = isPreviousClose
-    }
-}
-
-/// One daily OHLC bar.
-nonisolated public struct PriceBar: Identifiable, Equatable, Sendable {
-    public var id: Date { date }
-    public let date: Date
-    public let open: Double
-    public let high: Double
-    public let low: Double
-    public let close: Double
-    public let volume: Double?
-
-    public init(date: Date, open: Double, high: Double, low: Double, close: Double, volume: Double?) {
-        self.date = date
-        self.open = open
-        self.high = high
-        self.low = low
-        self.close = close
-        self.volume = volume
     }
 }
 

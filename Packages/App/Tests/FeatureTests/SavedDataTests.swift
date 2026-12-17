@@ -1,9 +1,17 @@
+//
+//  SavedDataTests.swift
+//  FeatureTests
+//
+//  Created by Navneet Verma on 12/13/26.
+//
+
 import Foundation
 import Testing
 @testable import FeatureCurrency
 @testable import FeatureEconomy
 @testable import FeatureSettings
 @testable import FeatureStocks
+import MarketUI
 import MassiveAuth
 import MassiveShared
 import ResponseCache

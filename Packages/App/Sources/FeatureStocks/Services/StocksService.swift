@@ -1,4 +1,12 @@
+//
+//  StocksService.swift
+//  FeatureStocks
+//
+//  Created by Navneet Verma on 12/6/26.
+//
+
 import Foundation
+import MarketUI
 import MassiveAPI
 import MassiveClient
 import MassiveShared

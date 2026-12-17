@@ -1,3 +1,10 @@
+//
+//  EconomyModels.swift
+//  FeatureEconomy
+//
+//  Created by Navneet Verma on 12/7/26.
+//
+
 import Foundation
 
 /// A dated observation from one of the economic datasets.

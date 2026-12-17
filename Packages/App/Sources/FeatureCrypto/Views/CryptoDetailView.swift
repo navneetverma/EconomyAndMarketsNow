@@ -1,3 +1,10 @@
+//
+//  CryptoDetailView.swift
+//  FeatureCrypto
+//
+//  Created by Navneet Verma on 12/15/26.
+//
+
 import DesignSystem
 import MarketUI
 import Shared
@@ -44,7 +51,13 @@ private struct CryptoDetailList: View {
                     note: detail.quote.isEndOfDay ? "At last daily close (UTC)" : nil
                 )
                 if detail.bars.count > 1 {
-                    PriceChart(bars: detail.bars)
+                    TrendLineChart(
+                        points: detail.bars.closingPricePoints,
+                        xAxisStride: .weekOfYear,
+                        // Daily bars are dated by their UTC calendar day.
+                        dayTimeZone: .gmt,
+                        valueLabel: { $0.priceFormatted(fractionDigits: priceFractionDigits(for: $0)) }
+                    )
                 }
             }
 

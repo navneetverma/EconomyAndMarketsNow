@@ -1,3 +1,10 @@
+//
+//  APIKeyEnvironment.swift
+//  Shared
+//
+//  Created by Navneet Verma on 12/5/26.
+//
+
 import SwiftUI
 
 /// An action that presents the API key settings sheet. Installed by `Main`, so

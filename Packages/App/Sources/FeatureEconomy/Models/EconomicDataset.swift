@@ -1,3 +1,10 @@
+//
+//  EconomicDataset.swift
+//  FeatureEconomy
+//
+//  Created by Navneet Verma on 12/10/26.
+//
+
 import Foundation
 
 /// The datasets offered on the Economic Data tab, in display order.

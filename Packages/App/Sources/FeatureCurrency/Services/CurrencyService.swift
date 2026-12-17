@@ -1,3 +1,10 @@
+//
+//  CurrencyService.swift
+//  FeatureCurrency
+//
+//  Created by Navneet Verma on 12/8/26.
+//
+
 import Foundation
 import MassiveAPI
 import MassiveClient
@@ -18,16 +25,23 @@ nonisolated public struct LiveCurrencyService: CurrencyServiceProtocol {
         self.client = client
     }
 
+    /// Fetches the rate for one unit and applies it locally, so every amount for a pair shares
+    /// one cached response: changing the amount needs no new request, and when offline or over
+    /// the API limit the last saved rate still converts any amount.
     public func convert(amount: Double, from: String, to: String) async throws -> CurrencyConversion {
-        let dto = try await client.send(ForexAPI.conversion(from: from, to: to, amount: amount))
+        let dto = try await client.send(ForexAPI.conversion(from: from, to: to, amount: 1, precision: Self.ratePrecision))
+        guard dto.initialAmount > 0 else { throw NetworkError.invalidResponse }
         return CurrencyConversion(
             from: dto.from,
             to: dto.to,
-            amount: dto.initialAmount,
-            converted: dto.converted,
+            amount: amount,
+            rate: dto.converted / dto.initialAmount,
             quotedAt: dto.last.map { DateUtils.date(fromEpochMilliseconds: $0.timestamp) }
         )
     }
+
+    /// Enough decimals for small rates such as JPY→USD (≈0.0064) to stay accurate when multiplied.
+    static let ratePrecision = 8
 
     public func previousClose(for pair: CurrencyPair) async throws -> CurrencyPairQuote {
         let response = try await client.send(ForexAPI.previousClose(from: pair.base, to: pair.quote))
@@ -52,7 +66,7 @@ nonisolated public struct MockCurrencyService: CurrencyServiceProtocol {
     }
 
     public func convert(amount: Double, from: String, to: String) async throws -> CurrencyConversion {
-        CurrencyConversion(from: from, to: to, amount: amount, converted: amount * rate, quotedAt: .now)
+        CurrencyConversion(from: from, to: to, amount: amount, rate: rate, quotedAt: .now)
     }
 
     public func previousClose(for pair: CurrencyPair) async throws -> CurrencyPairQuote {

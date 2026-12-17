@@ -1,3 +1,10 @@
+//
+//  EconomyAndCurrencyTests.swift
+//  FeatureTests
+//
+//  Created by Navneet Verma on 12/9/26.
+//
+
 import Foundation
 import Testing
 @testable import FeatureCurrency

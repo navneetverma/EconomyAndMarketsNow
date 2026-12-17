@@ -1,3 +1,10 @@
+//
+//  CachePolicy.swift
+//  MassiveShared
+//
+//  Created by Navneet Verma on 12/13/26.
+//
+
 import Foundation
 
 /// How an endpoint's responses are cached.

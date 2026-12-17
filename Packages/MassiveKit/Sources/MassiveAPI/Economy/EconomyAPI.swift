@@ -1,3 +1,10 @@
+//
+//  EconomyAPI.swift
+//  MassiveAPI
+//
+//  Created by Navneet Verma on 12/4/26.
+//
+
 import Foundation
 import MassiveShared
 

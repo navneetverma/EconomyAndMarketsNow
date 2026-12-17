@@ -1,3 +1,10 @@
+//
+//  ResponseCaching.swift
+//  ResponseCache
+//
+//  Created by Navneet Verma on 12/12/26.
+//
+
 import Foundation
 
 /// A stored response body and when it was saved.

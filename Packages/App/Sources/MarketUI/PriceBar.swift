@@ -1,3 +1,11 @@
+//
+//  PriceBar.swift
+//  MarketUI
+//
+//  Created by Navneet Verma on 12/14/26.
+//
+
+import DesignSystem
 import Foundation
 
 /// One daily OHLC bar for a stock or crypto pair.
@@ -18,6 +26,13 @@ nonisolated public struct PriceBar: Identifiable, Equatable, Sendable {
         self.low = low
         self.close = close
         self.volume = volume
+    }
+}
+
+extension Array where Element == PriceBar {
+    /// Daily closes as points for `TrendLineChart`.
+    public var closingPricePoints: [TrendChartPoint] {
+        map { TrendChartPoint(date: $0.date, value: $0.close) }
     }
 }
 

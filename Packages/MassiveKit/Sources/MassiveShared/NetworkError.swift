@@ -1,3 +1,10 @@
+//
+//  NetworkError.swift
+//  MassiveShared
+//
+//  Created by Navneet Verma on 12/2/26.
+//
+
 import Foundation
 
 /// Errors produced by the Massive networking stack.

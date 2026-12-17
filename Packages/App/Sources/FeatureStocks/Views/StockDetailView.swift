@@ -1,3 +1,10 @@
+//
+//  StockDetailView.swift
+//  FeatureStocks
+//
+//  Created by Navneet Verma on 12/11/26.
+//
+
 import DesignSystem
 import MarketUI
 import Shared
@@ -40,7 +47,13 @@ private struct StockDetailList: View {
                     note: detail.quote.isPreviousClose ? "At last market close" : nil
                 )
                 if detail.bars.count > 1 {
-                    PriceChart(bars: detail.bars)
+                    TrendLineChart(
+                        points: detail.bars.closingPricePoints,
+                        xAxisStride: .weekOfYear,
+                        // Daily bars are dated by their UTC calendar day.
+                        dayTimeZone: .gmt,
+                        valueLabel: { $0.priceFormatted(fractionDigits: priceFractionDigits(for: $0)) }
+                    )
                 }
             }
 

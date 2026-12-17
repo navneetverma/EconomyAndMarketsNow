@@ -1,3 +1,10 @@
+//
+//  TreasuryAndInflationDetailViews.swift
+//  FeatureEconomy
+//
+//  Created by Navneet Verma on 12/10/26.
+//
+
 import Shared
 import SwiftUI
 

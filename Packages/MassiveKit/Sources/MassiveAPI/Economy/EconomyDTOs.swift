@@ -1,3 +1,10 @@
+//
+//  EconomyDTOs.swift
+//  MassiveAPI
+//
+//  Created by Navneet Verma on 12/4/26.
+//
+
 import Foundation
 
 /// A daily Treasury yield curve observation. Yields are percentages; any maturity may be missing.

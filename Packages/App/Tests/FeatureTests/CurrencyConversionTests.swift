@@ -1,3 +1,10 @@
+//
+//  CurrencyConversionTests.swift
+//  FeatureTests
+//
+//  Created by Navneet Verma on 12/17/26.
+//
+
 import Foundation
 import Testing
 @testable import FeatureCurrency
@@ -5,12 +12,12 @@ import MassiveClient
 import MassiveShared
 import ResponseCache
 
-private func conversionBody(from: String, to: String, rate: Double) -> Data {
+nonisolated private func conversionBody(from: String, to: String, rate: Double) -> Data {
     Data(#"{"from":"\#(from)","to":"\#(to)","initialAmount":1,"converted":\#(rate),"status":"success","last":{"ask":\#(rate),"bid":\#(rate),"timestamp":1765929600000}}"#.utf8)
 }
 
 /// A loader that returns queued results and counts calls, for running the real caching client.
-private final class QueueLoader: HTTPDataLoader, @unchecked Sendable {
+nonisolated private final class QueueLoader: HTTPDataLoader, @unchecked Sendable {
     private let lock = NSLock()
     private var results: [Result<Data, NetworkError>]
     private(set) var requestedKeys: [String] = []
@@ -73,7 +80,7 @@ struct CurrencyConversionTests {
 }
 
 /// A settable clock.
-private final class Clock: @unchecked Sendable {
+nonisolated private final class Clock: @unchecked Sendable {
     private let lock = NSLock()
     private var date = Date(timeIntervalSince1970: 1_765_929_600)
 

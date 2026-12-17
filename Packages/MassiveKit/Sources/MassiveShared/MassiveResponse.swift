@@ -1,3 +1,10 @@
+//
+//  MassiveResponse.swift
+//  MassiveShared
+//
+//  Created by Navneet Verma on 12/2/26.
+//
+
 import Foundation
 
 /// The common envelope returned by Massive list endpoints:

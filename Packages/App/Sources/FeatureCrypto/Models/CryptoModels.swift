@@ -1,3 +1,10 @@
+//
+//  CryptoModels.swift
+//  FeatureCrypto
+//
+//  Created by Navneet Verma on 12/15/26.
+//
+
 import Foundation
 import MarketUI
 

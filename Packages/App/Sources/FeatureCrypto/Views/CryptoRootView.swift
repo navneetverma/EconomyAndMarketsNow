@@ -1,3 +1,10 @@
+//
+//  CryptoRootView.swift
+//  FeatureCrypto
+//
+//  Created by Navneet Verma on 12/15/26.
+//
+
 import DesignSystem
 import MarketUI
 import Shared

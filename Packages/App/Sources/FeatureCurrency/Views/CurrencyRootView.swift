@@ -1,3 +1,10 @@
+//
+//  CurrencyRootView.swift
+//  FeatureCurrency
+//
+//  Created by Navneet Verma on 12/8/26.
+//
+
 import DesignSystem
 import Shared
 import SwiftUI
@@ -91,6 +98,10 @@ private struct ConversionResult: View {
                 Text("\(conversion.converted.priceFormatted(fractionDigits: 4)) \(conversion.to)")
                     .font(.title2.weight(.semibold))
                     .monospacedDigit()
+                Text("1 \(conversion.from) = \(conversion.rate.priceFormatted(fractionDigits: conversion.rate >= 1 ? 4 : 6)) \(conversion.to)")
+                    .font(.footnote)
+                    .monospacedDigit()
+                    .foregroundStyle(.detailText)
             }
         case .failed(let failure):
             switch failure {

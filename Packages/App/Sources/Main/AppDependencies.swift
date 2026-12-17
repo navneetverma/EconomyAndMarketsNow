@@ -1,3 +1,11 @@
+//
+//  AppDependencies.swift
+//  Main
+//
+//  Created by Navneet Verma on 12/9/26.
+//
+
+import FeatureCrypto
 import FeatureCurrency
 import FeatureEconomy
 import FeatureStocks
@@ -16,6 +24,7 @@ public struct AppDependencies {
     public let keyStore: any APIKeyStoring
     public let responseCache: any ResponseCaching
     public let stocksService: any StocksServiceProtocol
+    public let cryptoService: any CryptoServiceProtocol
     public let economyService: any EconomyServiceProtocol
     public let currencyService: any CurrencyServiceProtocol
 
@@ -23,18 +32,22 @@ public struct AppDependencies {
         keyStore: any APIKeyStoring,
         responseCache: any ResponseCaching,
         stocksService: any StocksServiceProtocol,
+        cryptoService: any CryptoServiceProtocol,
         economyService: any EconomyServiceProtocol,
         currencyService: any CurrencyServiceProtocol
     ) {
         self.keyStore = keyStore
         self.responseCache = responseCache
         self.stocksService = stocksService
+        self.cryptoService = cryptoService
         self.economyService = economyService
         self.currencyService = currencyService
     }
 
     /// Production wiring: Keychain-backed key, live Massive client behind a SwiftData response cache.
-    public static func live(keychainService: String = Bundle.main.bundleIdentifier ?? "EconomyAndMarketsNow") -> AppDependencies {
+    public static func live(
+        keychainService: String = Bundle.main.bundleIdentifier ?? "EconomyAndMarketsNow"
+    ) -> AppDependencies {
         let keyStore = KeychainAPIKeyProvider(service: keychainService)
         let cache = makeResponseCache()
         let client = CachingHTTPClient(loader: MassiveHTTPClient(apiKeyProvider: keyStore), cache: cache)
@@ -42,6 +55,7 @@ public struct AppDependencies {
             keyStore: keyStore,
             responseCache: cache,
             stocksService: LiveStocksService(client: client),
+            cryptoService: LiveCryptoService(client: client),
             economyService: LiveEconomyService(client: client),
             currencyService: LiveCurrencyService(client: client)
         )
@@ -53,6 +67,7 @@ public struct AppDependencies {
             keyStore: InMemoryAPIKeyStore(key: apiKey),
             responseCache: InMemoryResponseCache(),
             stocksService: MockStocksService(),
+            cryptoService: MockCryptoService(),
             economyService: MockEconomyService(),
             currencyService: MockCurrencyService()
         )

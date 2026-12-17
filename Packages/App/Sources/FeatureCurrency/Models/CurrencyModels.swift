@@ -1,3 +1,10 @@
+//
+//  CurrencyModels.swift
+//  FeatureCurrency
+//
+//  Created by Navneet Verma on 12/8/26.
+//
+
 import Foundation
 
 /// A currency pair such as EUR/USD.
@@ -43,7 +50,18 @@ nonisolated public struct CurrencyConversion: Equatable, Sendable {
     public let to: String
     public let amount: Double
     public let converted: Double
+    /// Units of `to` per one unit of `from`.
+    public let rate: Double
     public let quotedAt: Date?
+
+    public init(from: String, to: String, amount: Double, rate: Double, quotedAt: Date?) {
+        self.from = from
+        self.to = to
+        self.amount = amount
+        self.rate = rate
+        self.converted = amount * rate
+        self.quotedAt = quotedAt
+    }
 }
 
 /// Currencies offered in the converter pickers.

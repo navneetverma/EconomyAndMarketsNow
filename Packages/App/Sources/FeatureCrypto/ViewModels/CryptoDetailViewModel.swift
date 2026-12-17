@@ -1,3 +1,10 @@
+//
+//  CryptoDetailViewModel.swift
+//  FeatureCrypto
+//
+//  Created by Navneet Verma on 12/15/26.
+//
+
 import Foundation
 import MassiveShared
 import Observation

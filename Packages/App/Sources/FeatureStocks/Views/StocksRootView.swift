@@ -1,4 +1,12 @@
+//
+//  StocksRootView.swift
+//  FeatureStocks
+//
+//  Created by Navneet Verma on 12/11/26.
+//
+
 import DesignSystem
+import MarketUI
 import Shared
 import SwiftUI
 
@@ -54,9 +62,11 @@ private struct WatchlistView: View {
             Section {
                 ForEach(viewModel.filteredEquities) { equity in
                     NavigationLink(value: equity) {
-                        WatchlistRow(
-                            equity: equity,
-                            quote: viewModel.quote(for: equity),
+                        MarketQuoteRow(
+                            symbol: equity.ticker,
+                            name: equity.name,
+                            price: viewModel.quote(for: equity)?.price,
+                            changePercent: viewModel.quote(for: equity)?.changePercent,
                             isLoading: viewModel.isLoadingQuotes
                         )
                     }
@@ -81,39 +91,6 @@ private struct WatchlistView: View {
             }
         }
         .refreshable { await viewModel.load() }
-    }
-}
-
-/// A watchlist row in the style of Apple's Stocks app: symbol and name on the
-/// leading side, price and a colored change pill on the trailing side.
-private struct WatchlistRow: View {
-    let equity: Equity
-    let quote: StockQuote?
-    let isLoading: Bool
-
-    var body: some View {
-        HStack(spacing: Spacing.medium) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(equity.ticker)
-                    .font(.headline)
-                if let name = equity.name {
-                    Text(name)
-                        .font(.subheadline)
-                        .foregroundStyle(.detailText)
-                        .lineLimit(1)
-                }
-            }
-            Spacer(minLength: Spacing.small)
-            VStack(alignment: .trailing, spacing: Spacing.xSmall) {
-                Text(quote?.price.priceFormatted() ?? "—")
-                    .font(.body.weight(.semibold))
-                    .monospacedDigit()
-                ChangePill(percent: quote?.changePercent)
-            }
-            .redacted(reason: isLoading ? .placeholder : [])
-        }
-        .padding(.vertical, Spacing.xSmall)
-        .accessibilityElement(children: .combine)
     }
 }
 

@@ -1,3 +1,10 @@
+//
+//  LoadStateView.swift
+//  Shared
+//
+//  Created by Navneet Verma on 12/5/26.
+//
+
 import DesignSystem
 import SwiftUI
 

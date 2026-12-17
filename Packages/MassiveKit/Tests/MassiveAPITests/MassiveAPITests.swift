@@ -1,3 +1,10 @@
+//
+//  MassiveAPITests.swift
+//  MassiveAPITests
+//
+//  Created by Navneet Verma on 12/4/26.
+//
+
 import Foundation
 import Testing
 @testable import MassiveAPI
@@ -125,6 +132,18 @@ struct EndpointTests {
         let day = Date(timeIntervalSince1970: 1_765_929_600) // 2025-12-17 00:00 UTC
         let grouped = try #require(StocksAPI.groupedDaily(date: day).url(relativeTo: base))
         #expect(grouped.absoluteString == "https://api.massive.com/v2/aggs/grouped/locale/us/market/stocks/2025-12-17?adjusted=true")
+    }
+
+    @Test func cryptoURLs() throws {
+        let day = Date(timeIntervalSince1970: 1_765_929_600) // 2025-12-17 00:00 UTC
+        #expect(CryptoAPI.snapshots(tickers: ["X:BTCUSD", "X:ETHUSD"]).url(relativeTo: base)?.absoluteString
+            == "https://api.massive.com/v2/snapshot/locale/global/markets/crypto/tickers?tickers=X:BTCUSD,X:ETHUSD")
+        #expect(CryptoAPI.groupedDaily(date: day).url(relativeTo: base)?.absoluteString
+            == "https://api.massive.com/v2/aggs/grouped/locale/global/market/crypto/2025-12-17?adjusted=true")
+        #expect(CryptoAPI.dailyBars(ticker: "X:BTCUSD", from: day, to: day).url(relativeTo: base)?.absoluteString
+            == "https://api.massive.com/v2/aggs/ticker/X:BTCUSD/range/1/day/2025-12-17/2025-12-17?adjusted=true&sort=asc")
+        #expect(CryptoAPI.snapshots(tickers: []).cachePolicy == .live)
+        #expect(CryptoAPI.groupedDaily(date: day).cachePolicy == .daily)
     }
 
     @Test func cachePolicies() {

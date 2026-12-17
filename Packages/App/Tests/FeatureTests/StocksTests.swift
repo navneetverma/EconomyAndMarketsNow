@@ -1,6 +1,14 @@
+//
+//  StocksTests.swift
+//  FeatureTests
+//
+//  Created by Navneet Verma on 12/11/26.
+//
+
 import Foundation
 import Testing
 @testable import FeatureStocks
+import MarketUI
 import MassiveAPI
 import MassiveClient
 import MassiveShared

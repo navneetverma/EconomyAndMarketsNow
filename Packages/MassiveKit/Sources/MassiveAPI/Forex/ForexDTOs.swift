@@ -1,3 +1,10 @@
+//
+//  ForexDTOs.swift
+//  MassiveAPI
+//
+//  Created by Navneet Verma on 12/4/26.
+//
+
 import Foundation
 
 /// Response of the currency conversion endpoint.

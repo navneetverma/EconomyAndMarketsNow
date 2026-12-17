@@ -1,3 +1,10 @@
+//
+//  EconomyViewModel.swift
+//  FeatureEconomy
+//
+//  Created by Navneet Verma on 12/7/26.
+//
+
 import Foundation
 import Observation
 

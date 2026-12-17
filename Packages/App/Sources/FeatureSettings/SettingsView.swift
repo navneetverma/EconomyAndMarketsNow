@@ -1,3 +1,10 @@
+//
+//  SettingsView.swift
+//  FeatureSettings
+//
+//  Created by Navneet Verma on 12/9/26.
+//
+
 import DesignSystem
 import MassiveAuth
 import ResponseCache

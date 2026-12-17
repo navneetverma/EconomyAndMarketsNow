@@ -1,4 +1,12 @@
+//
+//  StockDetailViewModel.swift
+//  FeatureStocks
+//
+//  Created by Navneet Verma on 12/11/26.
+//
+
 import Foundation
+import MarketUI
 import MassiveShared
 import Observation
 import Shared

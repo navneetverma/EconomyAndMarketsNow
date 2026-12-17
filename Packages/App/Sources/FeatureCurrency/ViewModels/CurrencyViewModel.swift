@@ -1,3 +1,10 @@
+//
+//  CurrencyViewModel.swift
+//  FeatureCurrency
+//
+//  Created by Navneet Verma on 12/8/26.
+//
+
 import Foundation
 import MassiveShared
 import Observation

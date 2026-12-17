@@ -1,3 +1,10 @@
+//
+//  CryptoAPI.swift
+//  MassiveAPI
+//
+//  Created by Navneet Verma on 12/14/26.
+//
+
 import Foundation
 import MassiveShared
 import Utils

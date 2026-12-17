@@ -1,3 +1,10 @@
+//
+//  MarketViews.swift
+//  MarketUI
+//
+//  Created by Navneet Verma on 12/14/26.
+//
+
 import DesignSystem
 import Shared
 import SwiftUI

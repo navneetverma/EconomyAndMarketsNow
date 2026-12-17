@@ -1,3 +1,11 @@
+//
+//  RootView.swift
+//  Main
+//
+//  Created by Navneet Verma on 12/9/26.
+//
+
+import FeatureCrypto
 import FeatureCurrency
 import FeatureEconomy
 import FeatureSettings
@@ -6,7 +14,7 @@ import MassiveAuth
 import Shared
 import SwiftUI
 
-/// The app's root: three tabs plus the API key settings sheet.
+/// The app's root: the feature tabs plus the API key settings sheet.
 public struct RootView: View {
     private let dependencies: AppDependencies
 
@@ -21,6 +29,9 @@ public struct RootView: View {
         TabView {
             Tab("Stocks", systemImage: "chart.line.uptrend.xyaxis") {
                 tabContent { StocksRootView(service: dependencies.stocksService) }
+            }
+            Tab("Crypto", systemImage: "bitcoinsign.circle") {
+                tabContent { CryptoRootView(service: dependencies.cryptoService) }
             }
             Tab("Economic Data", systemImage: "building.columns") {
                 tabContent { EconomyRootView(service: dependencies.economyService) }

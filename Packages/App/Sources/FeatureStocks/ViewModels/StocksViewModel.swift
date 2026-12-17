@@ -1,3 +1,10 @@
+//
+//  StocksViewModel.swift
+//  FeatureStocks
+//
+//  Created by Navneet Verma on 12/6/26.
+//
+
 import Foundation
 import MassiveShared
 import Observation

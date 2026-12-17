@@ -1,3 +1,10 @@
+//
+//  AggregateBarDTO.swift
+//  MassiveAPI
+//
+//  Created by Navneet Verma on 12/3/26.
+//
+
 import Foundation
 
 /// An OHLC aggregate bar, shared by the stocks and forex aggregate endpoints.

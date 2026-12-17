@@ -1,3 +1,10 @@
+//
+//  TradingCalendar.swift
+//  FeatureStocks
+//
+//  Created by Navneet Verma on 12/11/26.
+//
+
 import Foundation
 
 /// Works out which recent days may have end-of-day data for the US stock market.

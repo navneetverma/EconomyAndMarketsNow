@@ -1,6 +1,6 @@
 # EconomyAndMarketsNow
 
-A SwiftUI app for iOS, macOS and visionOS that shows U.S. stock prices, economic indicators and currency rates, using the [Massive](https://massive.com) REST API.
+A SwiftUI app for iOS, macOS and visionOS that shows U.S. stock prices, crypto prices, economic indicators and currency rates, using the [Massive](https://massive.com) REST API.
 
 ## Features
 
@@ -11,6 +11,22 @@ A SwiftUI app for iOS, macOS and visionOS that shows U.S. stock prices, economic
 - A detail screen with the quote, a 30-day price chart, session figures and daily closes.
 <img width="326" height="742" alt="Screenshot 2026-12-17 at 11 27 26 AM" src="https://github.com/user-attachments/assets/3f18d5ca-8a71-4feb-bbc2-561e629cdb1d" />
 <img width="341" height="742" alt="Screenshot 2026-12-17 at 11 27 43 AM" src="https://github.com/user-attachments/assets/2c4bdf28-318b-4291-ad23-3d1cc10c90ef" />
+
+### Crypto
+- A watchlist of 12 major crypto assets priced in U.S. dollars (Bitcoin, Ethereum, Solana, XRP, Dogecoin and more), with the same layout as Stocks.
+- A search bar that filters the list by symbol or name. Type any other symbol, such as `PEPE`, to look it up.
+- A detail screen with the price, a 30-day price chart, the day's open, high, low and volume, and daily closes.
+- Crypto trades around the clock, so days are UTC calendar days and there are no weekend gaps.
+- Low-priced coins show extra decimals (e.g. DOGE at 0.1298).
+
+**Data:** crypto requires a Massive Currencies plan.
+- **Currencies Starter or higher:** live prices, loaded for the whole watchlist in one request.
+- **Currencies Basic:** prices are the last completed UTC day's close, compared with the day before. They come from Massive's market-wide daily summary, so the whole watchlist still costs only about two requests.
+
+<!-- Add Crypto screenshots here, e.g.
+<img width="330" alt="Crypto watchlist" src="…" />
+<img width="330" alt="Crypto detail" src="…" />
+-->
 
 ### Economic Data
 Five Federal Reserve datasets, each with a list of recent observations and a detail screen per observation:
@@ -24,7 +40,7 @@ Five Federal Reserve datasets, each with a list of recent observations and a det
 <img width="332" height="742" alt="Screenshot 2026-12-17 at 11 28 04 AM" src="https://github.com/user-attachments/assets/cb40847c-84f0-4646-9a7b-a170b5ada3bc" />
 
 ### Currency
-- A currency converter.
+- A currency converter. It saves the latest rate for each pair, so changing the amount needs no new request, and conversions keep working offline using the last saved rate.
 - Previous-session quotes for the major currency pairs.
 
 <img width="338" height="742" alt="Screenshot 2026-12-17 at 11 28 28 AM" src="https://github.com/user-attachments/assets/78a4c4fe-1a2c-40bb-bf13-e39b101af957" />
@@ -47,9 +63,10 @@ EconomyAndMarketsNow (app target)
         ▼
 App ─────────── UI layer
   Main            Tab bar, settings sheet, and the composition root (AppDependencies)
-  Feature*        Stocks, Economy, Currency, Settings: one module per feature
+  Feature*        Stocks, Crypto, Economy, Currency, Settings: one module per feature
+  MarketUI        Watchlist row, quote header and daily closes shared by Stocks and Crypto
   Shared          Load state, shared views, formatting
-  DesignSystem    Colors, spacing, reusable components
+  DesignSystem    Colors, spacing, reusable components (incl. TrendLineChart)
         │
         ▼
 MassiveKit ──── Network layer
@@ -71,7 +88,7 @@ Bedrock ─────── App-independent utilities
 ## Requirements
 - Xcode 26 or later
 - iOS 27, macOS 26 or visionOS 27
-- A Massive API key. The free plan works; on it, stock prices are end-of-day.
+- A Massive API key. Free plans work; on them, stock and crypto prices are end-of-day. Crypto needs a Currencies plan.
 
 ## Getting started
 1. Open `EconomyAndMarketsNow.xcodeproj` and run the **EconomyAndMarketsNow** scheme.
