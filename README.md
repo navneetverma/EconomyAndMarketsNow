@@ -3,17 +3,14 @@
 A SwiftUI app for iOS, macOS and visionOS that shows U.S. stock prices, economic indicators and currency rates, using the [Massive](https://massive.com) REST API.
 
 ## Features
-<img width="326" height="742" alt="Screenshot 2026-12-17 at 11 27 26 AM" src="https://github.com/user-attachments/assets/3f18d5ca-8a71-4feb-bbc2-561e629cdb1d" />
-<img width="341" height="742" alt="Screenshot 2026-12-17 at 11 27 43 AM" src="https://github.com/user-attachments/assets/2c4bdf28-318b-4291-ad23-3d1cc10c90ef" />
-<img width="343" height="742" alt="Screenshot 2026-12-17 at 11 28 17 AM" src="https://github.com/user-attachments/assets/abf2906a-9421-48f7-9c94-0cfc1dcb57c2" />
-<img width="332" height="742" alt="Screenshot 2026-12-17 at 11 28 04 AM" src="https://github.com/user-attachments/assets/cb40847c-84f0-4646-9a7b-a170b5ada3bc" />
-<img width="338" height="742" alt="Screenshot 2026-12-17 at 11 28 28 AM" src="https://github.com/user-attachments/assets/78a4c4fe-1a2c-40bb-bf13-e39b101af957" />
 
 
 ### Stocks
 - A watchlist in the style of Apple's Stocks app: symbol, company name, price and daily change.
 - A search bar that filters the list by symbol or company name, and can look up any other ticker.
 - A detail screen with the quote, a 30-day price chart, session figures and daily closes.
+<img width="326" height="742" alt="Screenshot 2026-12-17 at 11 27 26 AM" src="https://github.com/user-attachments/assets/3f18d5ca-8a71-4feb-bbc2-561e629cdb1d" />
+<img width="341" height="742" alt="Screenshot 2026-12-17 at 11 27 43 AM" src="https://github.com/user-attachments/assets/2c4bdf28-318b-4291-ad23-3d1cc10c90ef" />
 
 ### Economic Data
 Five Federal Reserve datasets, each with a list of recent observations and a detail screen per observation:
@@ -23,9 +20,15 @@ Five Federal Reserve datasets, each with a list of recent observations and a det
 - Labor Market
 - Funding Conditions
 
+<img width="343" height="742" alt="Screenshot 2026-12-17 at 11 28 17 AM" src="https://github.com/user-attachments/assets/abf2906a-9421-48f7-9c94-0cfc1dcb57c2" />
+<img width="332" height="742" alt="Screenshot 2026-12-17 at 11 28 04 AM" src="https://github.com/user-attachments/assets/cb40847c-84f0-4646-9a7b-a170b5ada3bc" />
+
 ### Currency
 - A currency converter.
 - Previous-session quotes for the major currency pairs.
+
+<img width="338" height="742" alt="Screenshot 2026-12-17 at 11 28 28 AM" src="https://github.com/user-attachments/assets/78a4c4fe-1a2c-40bb-bf13-e39b101af957" />
+
 
 ### Settings
 - Your Massive API key, stored in the Keychain.
