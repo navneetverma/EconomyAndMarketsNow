@@ -1,5 +1,5 @@
 //
-//  AggregateBarDTO.swift
+//  AggregateBarResponse.swift
 //  MassiveAPI
 //
 //  Created by Navneet Verma on 12/3/26.
@@ -8,7 +8,7 @@
 import Foundation
 
 /// An OHLC aggregate bar, shared by the stocks and forex aggregate endpoints.
-public struct AggregateBarDTO: Decodable, Sendable, Equatable {
+public struct AggregateBarResponse: Decodable, Sendable, Equatable {
     /// Ticker symbol, present on `/prev` responses (e.g. `"C:EURUSD"`).
     public let ticker: String?
     public let open: Double

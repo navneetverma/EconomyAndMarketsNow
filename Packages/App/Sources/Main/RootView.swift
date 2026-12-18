@@ -20,6 +20,10 @@ public struct RootView: View {
 
     @State private var isSettingsPresented = false
     @State private var apiKeyRevision = 0
+    @State private var isShowingSplash = true
+
+    /// Shortest time the splash stays up, so it doesn't flash by on fast launches.
+    private static let minimumSplashDuration: Duration = .seconds(1.2)
 
     public init(dependencies: AppDependencies) {
         self.dependencies = dependencies
@@ -50,9 +54,22 @@ public struct RootView: View {
         .task(priority: .background) {
             await dependencies.pruneResponseCache()
         }
+        // The tabs load their data underneath while the splash is up.
+        .overlay {
+            if isShowingSplash {
+                SplashView()
+                    .transition(.opacity)
+            }
+        }
         .task {
-            // First launch: ask for a key straight away.
-            if await !dependencies.keyStore.hasKey {
+            async let hasKey = dependencies.keyStore.hasKey
+            try? await Task.sleep(for: Self.minimumSplashDuration)
+            let keyIsStored = await hasKey
+            withAnimation(.easeOut(duration: 0.35)) {
+                isShowingSplash = false
+            }
+            // First launch: ask for a key once the splash is gone.
+            if !keyIsStored {
                 isSettingsPresented = true
             }
         }

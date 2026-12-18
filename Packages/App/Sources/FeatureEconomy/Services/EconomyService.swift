@@ -47,9 +47,9 @@ nonisolated public struct LiveEconomyService: EconomyServiceProtocol {
         try await client.send(EconomyAPI.fundingConditions(limit: limit)).results.compactMap(Self.reading(from:))
     }
 
-    // MARK: DTO → domain mapping. Rows with unparseable dates are dropped.
+    // MARK: Response → domain mapping. Rows with unparseable dates are dropped.
 
-    static func curve(from dto: TreasuryYieldDTO) -> YieldCurve? {
+    static func curve(from dto: TreasuryYieldResponse) -> YieldCurve? {
         guard let date = DateUtils.date(fromDayString: dto.date) else { return nil }
         let maturities: [(String, Double?)] = [
             ("1M", dto.yield1Month), ("3M", dto.yield3Month), ("6M", dto.yield6Month),
@@ -63,7 +63,7 @@ nonisolated public struct LiveEconomyService: EconomyServiceProtocol {
         return YieldCurve(date: date, points: points)
     }
 
-    static func reading(from dto: InflationDTO) -> InflationReading? {
+    static func reading(from dto: InflationResponse) -> InflationReading? {
         guard let date = DateUtils.date(fromDayString: dto.date) else { return nil }
         return InflationReading(
             date: date,
@@ -76,7 +76,7 @@ nonisolated public struct LiveEconomyService: EconomyServiceProtocol {
         )
     }
 
-    static func reading(from dto: InflationExpectationsDTO) -> InflationExpectationsReading? {
+    static func reading(from dto: InflationExpectationsResponse) -> InflationExpectationsReading? {
         guard let date = DateUtils.date(fromDayString: dto.date) else { return nil }
         return InflationExpectationsReading(
             date: date,
@@ -90,7 +90,7 @@ nonisolated public struct LiveEconomyService: EconomyServiceProtocol {
         )
     }
 
-    static func reading(from dto: LaborMarketDTO) -> LaborMarketReading? {
+    static func reading(from dto: LaborMarketResponse) -> LaborMarketReading? {
         guard let date = DateUtils.date(fromDayString: dto.date) else { return nil }
         return LaborMarketReading(
             date: date,
@@ -101,7 +101,7 @@ nonisolated public struct LiveEconomyService: EconomyServiceProtocol {
         )
     }
 
-    static func reading(from dto: FundingConditionsDTO) -> FundingConditionsReading? {
+    static func reading(from dto: FundingConditionsResponse) -> FundingConditionsReading? {
         guard let date = DateUtils.date(fromDayString: dto.date) else { return nil }
         return FundingConditionsReading(
             date: date,

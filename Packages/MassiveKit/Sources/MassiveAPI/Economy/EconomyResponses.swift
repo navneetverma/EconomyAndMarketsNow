@@ -1,5 +1,5 @@
 //
-//  EconomyDTOs.swift
+//  EconomyResponses.swift
 //  MassiveAPI
 //
 //  Created by Navneet Verma on 12/4/26.
@@ -8,7 +8,7 @@
 import Foundation
 
 /// A daily Treasury yield curve observation. Yields are percentages; any maturity may be missing.
-public struct TreasuryYieldDTO: Decodable, Sendable, Equatable {
+public struct TreasuryYieldResponse: Decodable, Sendable, Equatable {
     public let date: String
     public let yield1Month: Double?
     public let yield3Month: Double?
@@ -39,7 +39,7 @@ public struct TreasuryYieldDTO: Decodable, Sendable, Equatable {
 }
 
 /// A monthly inflation observation (CPI and PCE indices).
-public struct InflationDTO: Decodable, Sendable, Equatable {
+public struct InflationResponse: Decodable, Sendable, Equatable {
     public let date: String
     public let cpi: Double?
     public let cpiCore: Double?

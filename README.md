@@ -24,7 +24,7 @@ A SwiftUI app for iOS, macOS and visionOS that shows U.S. stock prices, crypto p
 │ ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐  │
 │ │    MassiveClient    │ │     MassiveAuth     │ │      MassiveAPI     │ │    MassiveShared    │  │
 │ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘  │
-│ URLSession + caching     API key (Keychain)      endpoints + DTOs        Endpoint, errors        │
+│ URLSession + caching     API key (Keychain)      endpoints + responses   Endpoint, errors        │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
                                                   │
                                                   ▼   HTTPS requests  ·  saved responses  ·  stored key
@@ -46,7 +46,7 @@ The app is split into three local Swift packages, each made of several modules. 
 | | `Shared` | Load state, shared views, formatting |
 | | `DesignSystem` | Colors, spacing and reusable components (`ChangePill`, `StatRow`, `TrendLineChart`…) |
 | **MassiveKit** | `MassiveClient` | `URLSession` client, plus `CachingHTTPClient` (network first, falls back to the last saved response) |
-| | `MassiveAPI` | REST endpoint definitions and response models (DTOs) |
+| | `MassiveAPI` | REST endpoint definitions and response models |
 | | `MassiveAuth` | API key provider backed by the Keychain |
 | | `MassiveShared` | `Endpoint`, `NetworkError` |
 | **Bedrock** | `KeychainStorage` · `ResponseCache` · `Utils` | App-independent building blocks: Keychain wrapper, SwiftData response store, date helpers |
