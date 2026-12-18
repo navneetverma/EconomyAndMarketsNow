@@ -38,39 +38,24 @@ private final class StubLoader: HTTPDataLoader, @unchecked Sendable {
     }
 }
 
-/// A settable clock.
-private final class Clock: @unchecked Sendable {
-    private let lock = NSLock()
-    private var date = Date(timeIntervalSince1970: 1_765_929_600)
-
-    var now: Date { lock.withLock { date } }
-    func advance(by seconds: TimeInterval) { lock.withLock { date += seconds } }
-}
-
 struct CachingHTTPClientTests {
-    private let endpoint = Endpoint<Payload>(path: "/v1/thing", cachePolicy: CachePolicy(maxAge: 60, staleIfErrorFor: 3_600))
-    private let clock = Clock()
+    private let endpoint = Endpoint<Payload>(path: "/v1/thing")
     private let cache = InMemoryResponseCache()
 
     private func client(_ loader: StubLoader) -> CachingHTTPClient {
-        let clock = clock
-        return CachingHTTPClient(loader: loader, cache: cache, now: { clock.now })
+        CachingHTTPClient(loader: loader, cache: cache)
     }
 
-    @Test func freshEntryIsServedWithoutNetwork() async throws {
-        let loader = StubLoader([.success(body(1))])
-        let client = client(loader)
+    @Test func successIsSavedAndReturned() async throws {
+        let client = client(StubLoader([.success(body(1))]))
         #expect(try await client.send(endpoint) == Payload(value: 1))
-        clock.advance(by: 30)
-        #expect(try await client.send(endpoint) == Payload(value: 1))
-        #expect(loader.callCount == 1)
+        #expect(await cache.entry(forKey: endpoint.cacheKey)?.data == body(1))
     }
 
-    @Test func expiredEntryIsRefetchedAndReplaced() async throws {
+    @Test func everyLoadUsesTheNetworkAndUpdatesTheSavedValue() async throws {
         let loader = StubLoader([.success(body(1)), .success(body(2))])
         let client = client(loader)
         _ = try await client.send(endpoint)
-        clock.advance(by: 61)
         #expect(try await client.send(endpoint) == Payload(value: 2))
         #expect(await cache.entry(forKey: endpoint.cacheKey)?.data == body(2))
         #expect(loader.callCount == 2)
@@ -82,41 +67,21 @@ struct CachingHTTPClientTests {
         NetworkError.http(statusCode: 503),
         NetworkError.invalidResponse
     ])
-    func temporaryFailureFallsBackToSavedData(error: NetworkError) async throws {
-        let loader = StubLoader([.success(body(1)), .failure(error)])
-        let client = client(loader)
+    func temporaryFailureReturnsLastSavedValue(error: NetworkError) async throws {
+        let client = client(StubLoader([.success(body(1)), .failure(error)]))
         _ = try await client.send(endpoint)
-        let savedAt = clock.now
-        clock.advance(by: 600)
-
-        let (value, reported) = try await StaleDataRecorder.recording {
-            try await client.send(endpoint)
-        }
-        #expect(value == Payload(value: 1))
-        #expect(reported == savedAt)
+        #expect(try await client.send(endpoint) == Payload(value: 1))
     }
 
-    @Test func freshCacheHitIsNotReportedAsStale() async throws {
-        let loader = StubLoader([.success(body(1))])
-        let client = client(loader)
-        _ = try await client.send(endpoint)
-        let (_, reported) = try await StaleDataRecorder.recording {
-            try await client.send(endpoint)
-        }
-        #expect(reported == nil)
-    }
-
-    @Test func temporaryFailureWithoutSavedDataThrows() async {
+    @Test func savedValueIsUsedHoweverOld() async throws {
+        let longAgo = Date(timeIntervalSince1970: 0)
+        await cache.store(body(7), forKey: endpoint.cacheKey, at: longAgo)
         let client = client(StubLoader([.failure(NetworkError.rateLimited)]))
-        await #expect(throws: NetworkError.rateLimited) {
-            try await client.send(endpoint)
-        }
+        #expect(try await client.send(endpoint) == Payload(value: 7))
     }
 
-    @Test func savedDataOlderThanStaleWindowIsNotUsed() async throws {
-        let client = client(StubLoader([.success(body(1)), .failure(NetworkError.rateLimited)]))
-        _ = try await client.send(endpoint)
-        clock.advance(by: 3_601)
+    @Test func temporaryFailureWithNothingSavedThrows() async {
+        let client = client(StubLoader([.failure(NetworkError.rateLimited)]))
         await #expect(throws: NetworkError.rateLimited) {
             try await client.send(endpoint)
         }
@@ -126,19 +91,9 @@ struct CachingHTTPClientTests {
     func credentialAndPlanErrorsAreNeverMasked(error: NetworkError) async throws {
         let client = client(StubLoader([.success(body(1)), .failure(error)]))
         _ = try await client.send(endpoint)
-        clock.advance(by: 120)
         await #expect(throws: error) {
             try await client.send(endpoint)
         }
-    }
-
-    @Test func nonePolicyBypassesCache() async throws {
-        let uncached = Endpoint<Payload>(path: "/v1/thing", cachePolicy: .none)
-        let loader = StubLoader([.success(body(1)), .success(body(2))])
-        let client = client(loader)
-        #expect(try await client.send(uncached) == Payload(value: 1))
-        #expect(try await client.send(uncached) == Payload(value: 2))
-        #expect(await cache.count == 0)
     }
 
     @Test func undecodableBodyIsNotStored() async {
@@ -149,19 +104,12 @@ struct CachingHTTPClientTests {
         #expect(await cache.count == 0)
     }
 
-    @Test func corruptSavedEntryIsIgnored() async throws {
-        await cache.store(Data("garbage".utf8), forKey: endpoint.cacheKey, at: clock.now)
-        let client = client(StubLoader([.success(body(5))]))
-        #expect(try await client.send(endpoint) == Payload(value: 5))
-    }
-
-    @Test func recorderCapturesChildTasksAndKeepsOldestDate() async throws {
-        let (_, reported) = await StaleDataRecorder.recording {
-            async let first: Void = StaleDataRecorder.record(Date(timeIntervalSince1970: 200))
-            async let second: Void = StaleDataRecorder.record(Date(timeIntervalSince1970: 100))
-            _ = await (first, second)
+    @Test func corruptSavedEntryIsIgnored() async {
+        await cache.store(Data("garbage".utf8), forKey: endpoint.cacheKey, at: Date())
+        let client = client(StubLoader([.failure(NetworkError.transport("offline"))]))
+        await #expect(throws: NetworkError.transport("offline")) {
+            try await client.send(endpoint)
         }
-        #expect(reported == Date(timeIntervalSince1970: 100))
     }
 }
 
