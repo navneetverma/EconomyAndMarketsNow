@@ -82,6 +82,19 @@ public struct MarketQuoteRow: View {
     }
 }
 
+/// A spinner shown over a watchlist while its first quotes load.
+/// Pull-to-refresh keeps the system refresh indicator instead, since quotes are already on screen.
+public struct QuotesLoadingIndicator: View {
+    public init() {}
+
+    public var body: some View {
+        ProgressView("Loading Prices")
+            .controlSize(.large)
+            .padding(Spacing.large)
+            .background(.regularMaterial, in: .rect(cornerRadius: 16))
+    }
+}
+
 /// The top of a detail screen: name, large price, change badge and an optional note.
 public struct MarketQuoteHeader: View {
     private let name: String?

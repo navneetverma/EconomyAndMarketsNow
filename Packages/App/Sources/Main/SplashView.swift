@@ -19,7 +19,9 @@ struct SplashView: View {
     var body: some View {
         Image("SplashScreen", bundle: .module)
             .resizable()
-            .scaledToFill()
+            // Fit, not fill: the artwork's flat background color fills any leftover space,
+            // so nothing is cropped on wider screens such as iPad.
+            .scaledToFit()
             .overlay {
                 // The overlay matches the scaled image, so the spinner tracks the artwork on every screen size.
                 GeometryReader { proxy in
@@ -35,8 +37,9 @@ struct SplashView: View {
                     .position(x: Self.spinnerCenter.x * scale, y: Self.spinnerCenter.y * scale)
                 }
             }
-            .ignoresSafeArea()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Self.artworkBackground)
+            .ignoresSafeArea()
             // The artwork is light-only, so keep the spinner's light appearance in Dark Mode.
             .environment(\.colorScheme, .light)
             .accessibilityElement(children: .combine)

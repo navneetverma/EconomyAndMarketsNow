@@ -38,6 +38,7 @@ let package = Package(
                 .product(name: "MassiveAuth", package: "MassiveKit"),
                 .product(name: "ResponseCache", package: "Bedrock")
             ],
+            resources: [.process("Resources")],
             swiftSettings: uiSettings,
             plugins: [.plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")]
         ),

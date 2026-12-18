@@ -85,7 +85,9 @@ private struct CryptoWatchlistView: View {
             }
         }
         .overlay {
-            if viewModel.filteredAssets.isEmpty && viewModel.lookupAsset == nil {
+            if viewModel.isLoadingQuotes {
+                QuotesLoadingIndicator()
+            } else if viewModel.filteredAssets.isEmpty && viewModel.lookupAsset == nil {
                 ContentUnavailableView.search(text: viewModel.searchText)
             }
         }

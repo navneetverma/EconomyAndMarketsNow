@@ -50,8 +50,10 @@ public final class CryptoViewModel {
         quotesState.value?[asset.ticker]
     }
 
+    /// `true` until the first quotes arrive, including before loading has started,
+    /// so the list never flashes empty prices on launch.
     public var isLoadingQuotes: Bool {
-        quotesState == .loading
+        quotesState == .idle || quotesState == .loading
     }
 
     /// `true` when quotes can't load because no API key is stored.
