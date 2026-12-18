@@ -51,7 +51,7 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
     /// one request per session regardless of watchlist size.
     private func endOfDayQuotes(for tickers: [String]) async throws -> [String: StockQuote] {
         let wanted = Set(tickers)
-        var sessions: [[String: AggregateBarDTO]] = []
+        var sessions: [[String: AggregateBarResponse]] = []
         for day in TradingCalendar.recentSessionDays(before: now(), count: Self.maxSessionLookback) {
             let bars = try await client.send(StocksAPI.groupedDaily(date: day)).results
             // Empty on market holidays.
@@ -120,7 +120,7 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
 
     /// Maps a snapshot to a quote. Outside market hours `day` values are zero, so prefer
     /// the last trade price, then today's close, then the previous day's close.
-    static func quote(from snapshot: TickerSnapshotDTO) -> StockQuote? {
+    static func quote(from snapshot: TickerSnapshotResponse) -> StockQuote? {
         let candidates = [snapshot.lastTrade?.price, snapshot.day?.close, snapshot.prevDay?.close]
         guard let price = candidates.compactMap({ $0 }).first(where: { $0 > 0 }) else { return nil }
         let nonZero: (Double?) -> Double? = { value in value.flatMap { $0 > 0 ? $0 : nil } }
@@ -137,7 +137,7 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
         )
     }
 
-    static func bar(from dto: AggregateBarDTO) -> PriceBar {
+    static func bar(from dto: AggregateBarResponse) -> PriceBar {
         PriceBar(
             date: DateUtils.date(fromEpochMilliseconds: dto.timestamp),
             open: dto.open,

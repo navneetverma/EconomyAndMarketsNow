@@ -17,19 +17,19 @@ struct DecodingTests {
     }
 
     @Test func treasuryYields() throws {
-        let response = try JSONDecoder().decode(MassiveListResponse<TreasuryYieldDTO>.self, from: fixture("treasury_yields"))
+        let response = try JSONDecoder().decode(MassiveListResponse<TreasuryYieldResponse>.self, from: fixture("treasury_yields"))
         #expect(response.results.count == 2)
         #expect(response.results[0].yield10Year == 4.44)
         #expect(response.results[1].yield1Month == nil)
     }
 
     @Test func inflation() throws {
-        let response = try JSONDecoder().decode(MassiveListResponse<InflationDTO>.self, from: fixture("inflation"))
+        let response = try JSONDecoder().decode(MassiveListResponse<InflationResponse>.self, from: fixture("inflation"))
         #expect(response.results.first?.cpiYearOverYear == 3.18)
     }
 
     @Test func inflationExpectations() throws {
-        let response = try JSONDecoder().decode(MassiveListResponse<InflationExpectationsDTO>.self, from: fixture("inflation_expectations"))
+        let response = try JSONDecoder().decode(MassiveListResponse<InflationExpectationsResponse>.self, from: fixture("inflation_expectations"))
         #expect(response.results.count == 2)
         #expect(response.results[0].market10Year == 2.36)
         // Model estimates are monthly, so daily rows may omit them.
@@ -38,7 +38,7 @@ struct DecodingTests {
     }
 
     @Test func laborMarket() throws {
-        let response = try JSONDecoder().decode(MassiveListResponse<LaborMarketDTO>.self, from: fixture("labor_market"))
+        let response = try JSONDecoder().decode(MassiveListResponse<LaborMarketResponse>.self, from: fixture("labor_market"))
         let reading = try #require(response.results.first)
         #expect(reading.unemploymentRate == 4.2)
         #expect(reading.jobOpenings == 8098)
@@ -46,7 +46,7 @@ struct DecodingTests {
     }
 
     @Test func fundingConditions() throws {
-        let response = try JSONDecoder().decode(MassiveListResponse<FundingConditionsDTO>.self, from: fixture("funding_conditions"))
+        let response = try JSONDecoder().decode(MassiveListResponse<FundingConditionsResponse>.self, from: fixture("funding_conditions"))
         let day = try #require(response.results.first)
         #expect(day.securedOvernightFinancingRate == 4.31)
         #expect(day.fedFundsTargetUpper == 4.5)
@@ -55,25 +55,25 @@ struct DecodingTests {
     }
 
     @Test func conversion() throws {
-        let dto = try JSONDecoder().decode(CurrencyConversionDTO.self, from: fixture("conversion"))
+        let dto = try JSONDecoder().decode(CurrencyConversionResponse.self, from: fixture("conversion"))
         #expect(dto.converted == 73.14)
         #expect(dto.last?.timestamp == 1_605_555_313_000)
     }
 
     @Test func forexPreviousClose() throws {
-        let response = try JSONDecoder().decode(MassiveListResponse<AggregateBarDTO>.self, from: fixture("forex_prev"))
+        let response = try JSONDecoder().decode(MassiveListResponse<AggregateBarResponse>.self, from: fixture("forex_prev"))
         #expect(response.results.first?.ticker == "C:EURUSD")
         #expect(response.results.first?.close == 1.06206)
     }
 
     @Test func stockAggregates() throws {
-        let response = try JSONDecoder().decode(MassiveListResponse<AggregateBarDTO>.self, from: fixture("stock_aggs"))
+        let response = try JSONDecoder().decode(MassiveListResponse<AggregateBarResponse>.self, from: fixture("stock_aggs"))
         #expect(response.results.count == 2)
         #expect(response.nextURL != nil)
     }
 
     @Test func stockSnapshot() throws {
-        let response = try JSONDecoder().decode(StockSnapshotResponseDTO.self, from: fixture("stock_snapshot"))
+        let response = try JSONDecoder().decode(StockSnapshotResponse.self, from: fixture("stock_snapshot"))
         #expect(response.ticker.ticker == "AAPL")
         #expect(response.ticker.lastTrade?.price == 120.47)
         #expect(response.ticker.prevDay?.close == 119.49)
@@ -86,17 +86,17 @@ struct DecodingTests {
           {"ticker":"MSFT","todaysChangePerc":-0.5,"lastTrade":{"p":410.1}}
         ]}
         """#.utf8)
-        let response = try JSONDecoder().decode(StockSnapshotsResponseDTO.self, from: json)
+        let response = try JSONDecoder().decode(StockSnapshotsResponse.self, from: json)
         #expect(response.tickers.map(\.ticker) == ["AAPL", "MSFT"])
         #expect(response.tickers[1].lastTrade?.price == 410.1)
 
-        let empty = try JSONDecoder().decode(StockSnapshotsResponseDTO.self, from: Data(#"{"status":"OK","count":0}"#.utf8))
+        let empty = try JSONDecoder().decode(StockSnapshotsResponse.self, from: Data(#"{"status":"OK","count":0}"#.utf8))
         #expect(empty.tickers.isEmpty)
     }
 
     @Test func emptyResultsDecodesAsEmptyArray() throws {
         let json = Data(#"{"status":"OK","request_id":"x"}"#.utf8)
-        let response = try JSONDecoder().decode(MassiveListResponse<AggregateBarDTO>.self, from: json)
+        let response = try JSONDecoder().decode(MassiveListResponse<AggregateBarResponse>.self, from: json)
         #expect(response.results.isEmpty)
     }
 }

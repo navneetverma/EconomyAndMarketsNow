@@ -1,5 +1,5 @@
 //
-//  EconomyExtendedDTOs.swift
+//  EconomyExtendedResponses.swift
 //  MassiveAPI
 //
 //  Created by Navneet Verma on 12/10/26.
@@ -9,7 +9,7 @@ import Foundation
 
 /// A daily inflation expectations observation. Values are annualized percentages.
 /// Market-implied fields update on business days; Cleveland Fed model fields monthly.
-public struct InflationExpectationsDTO: Decodable, Sendable, Equatable {
+public struct InflationExpectationsResponse: Decodable, Sendable, Equatable {
     public let date: String
     /// 5-year breakeven: 5-year nominal Treasury yield minus 5-year TIPS yield.
     public let market5Year: Double?
@@ -35,7 +35,7 @@ public struct InflationExpectationsDTO: Decodable, Sendable, Equatable {
 }
 
 /// A monthly labor market observation.
-public struct LaborMarketDTO: Decodable, Sendable, Equatable {
+public struct LaborMarketResponse: Decodable, Sendable, Equatable {
     public let date: String
     /// Civilian unemployment rate, in percent.
     public let unemploymentRate: Double?
@@ -57,7 +57,7 @@ public struct LaborMarketDTO: Decodable, Sendable, Equatable {
 
 /// A daily overnight funding snapshot. Rates are percentages;
 /// volumes and repo/reverse repo amounts are in billions of USD.
-public struct FundingConditionsDTO: Decodable, Sendable, Equatable {
+public struct FundingConditionsResponse: Decodable, Sendable, Equatable {
     public let date: String
     public let effectiveFedFundsRate: Double?
     public let effectiveFedFundsVolume: Double?

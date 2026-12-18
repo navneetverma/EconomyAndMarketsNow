@@ -16,7 +16,7 @@ import Shared
 struct EconomyServiceTests {
     @Test func curveSkipsMissingMaturitiesInOrder() throws {
         let json = Data(#"{"date":"2025-06-02","yield_1_month":4.31,"yield_10_year":4.44,"yield_2_year":3.94}"#.utf8)
-        let dto = try JSONDecoder().decode(TreasuryYieldDTO.self, from: json)
+        let dto = try JSONDecoder().decode(TreasuryYieldResponse.self, from: json)
         let curve = try #require(LiveEconomyService.curve(from: dto))
         #expect(curve.points.map(\.maturity) == ["1M", "2Y", "10Y"])
     }
@@ -27,7 +27,7 @@ struct EconomyServiceTests {
          "sofr_75th_percentile":4.32,"sofr_volume":2214,"overnight_bank_funding_rate":4.32,
          "fed_funds_target_lower":4.25,"fed_funds_target_upper":4.5}
         """#.utf8)
-        let dto = try JSONDecoder().decode(FundingConditionsDTO.self, from: json)
+        let dto = try JSONDecoder().decode(FundingConditionsResponse.self, from: json)
         let reading = try #require(LiveEconomyService.reading(from: dto))
         #expect(reading.sofr == .init(rate: 4.31, percentile25: 4.28, percentile75: 4.32, volume: 2214))
         #expect(reading.obfr.rate == 4.32)
@@ -37,7 +37,7 @@ struct EconomyServiceTests {
 
     @Test func mapsLaborMarketAndExpectations() throws {
         let labor = try JSONDecoder().decode(
-            LaborMarketDTO.self,
+            LaborMarketResponse.self,
             from: Data(#"{"date":"2024-12-01","unemployment_rate":4.2,"labor_force_participation_rate":62.5}"#.utf8)
         )
         let laborReading = try #require(LiveEconomyService.reading(from: labor))
@@ -45,7 +45,7 @@ struct EconomyServiceTests {
         #expect(laborReading.jobOpenings == nil)
 
         let expectations = try JSONDecoder().decode(
-            InflationExpectationsDTO.self,
+            InflationExpectationsResponse.self,
             from: Data(#"{"date":"2025-06-17","forward_years_5_to_10":2.6,"model_30_year":3}"#.utf8)
         )
         let expectationsReading = try #require(LiveEconomyService.reading(from: expectations))
@@ -54,7 +54,7 @@ struct EconomyServiceTests {
     }
 
     @Test func malformedDateIsDropped() throws {
-        let dto = try JSONDecoder().decode(LaborMarketDTO.self, from: Data(#"{"date":"12/01/2024"}"#.utf8))
+        let dto = try JSONDecoder().decode(LaborMarketResponse.self, from: Data(#"{"date":"12/01/2024"}"#.utf8))
         #expect(LiveEconomyService.reading(from: dto) == nil)
     }
 }

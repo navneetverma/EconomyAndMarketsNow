@@ -83,7 +83,7 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
     /// one request per day regardless of watchlist size.
     private func endOfDayQuotes(for tickers: [String]) async throws -> [String: CryptoQuote] {
         let wanted = Set(tickers)
-        var days: [[String: AggregateBarDTO]] = []
+        var days: [[String: AggregateBarResponse]] = []
         for day in Self.recentDays(before: now(), count: Self.maxDayLookback) {
             let bars = try await client.send(CryptoAPI.groupedDaily(date: day)).results
             // Empty if the day's summary hasn't been published yet.
@@ -120,7 +120,7 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
         )
     }
 
-    private static func endOfDayQuote(ticker: String, bar: AggregateBarDTO, previousClose: Double?) -> CryptoQuote {
+    private static func endOfDayQuote(ticker: String, bar: AggregateBarResponse, previousClose: Double?) -> CryptoQuote {
         CryptoQuote(
             ticker: ticker,
             price: bar.close,
@@ -140,7 +140,7 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
     }
 
     /// Maps a snapshot to a quote, preferring the last trade, then today's close, then yesterday's.
-    static func quote(from snapshot: TickerSnapshotDTO) -> CryptoQuote? {
+    static func quote(from snapshot: TickerSnapshotResponse) -> CryptoQuote? {
         let candidates = [snapshot.lastTrade?.price, snapshot.day?.close, snapshot.prevDay?.close]
         guard let price = candidates.compactMap({ $0 }).first(where: { $0 > 0 }) else { return nil }
         let nonZero: (Double?) -> Double? = { value in value.flatMap { $0 > 0 ? $0 : nil } }
