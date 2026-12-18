@@ -2,6 +2,60 @@
 
 A SwiftUI app for iOS, macOS and visionOS that shows U.S. stock prices, crypto prices, economic indicators and currency rates, using the [Massive](https://massive.com) REST API.
 
+## Architecture
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                        EconomyAndMarketsNowApp  (app target · App.swift)                         │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                                  │
+                                                  ▼   launches Main · AppDependencies wires everything
+┌─ App  ·  UI layer (SwiftUI + MVVM) ──────────────────────────────────────────────────────────────┐
+│ ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐  │
+│ │         Main        │ │        Shared       │ │     DesignSystem    │ │       MarketUI      │  │
+│ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘  │
+│ ┌────────────────┐ ┌────────────────┐ ┌────────────────┐ ┌─────────────────┐ ┌─────────────────┐ │
+│ │ FeatureStocks  │ │ FeatureCrypto  │ │ FeatureEconomy │ │ FeatureCurrency │ │ FeatureSettings │ │
+│ └────────────────┘ └────────────────┘ └────────────────┘ └─────────────────┘ └─────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                                  │
+                                                  ▼   ViewModels → service protocols → HTTPClient
+┌─ MassiveKit  ·  Network layer ───────────────────────────────────────────────────────────────────┐
+│ ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐  │
+│ │    MassiveClient    │ │     MassiveAuth     │ │      MassiveAPI     │ │    MassiveShared    │  │
+│ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘  │
+│ URLSession + caching     API key (Keychain)      endpoints + DTOs        Endpoint, errors        │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                                  │
+                                                  ▼   HTTPS requests  ·  saved responses  ·  stored key
+┌────────────────────────────┐ ┌─ Bedrock  ·  Utilities ───────────────────────────────────────────┐
+│                            │ │ ┌─────────────────┐ ┌───────────────────────────┐ ┌───────────┐   │
+│      Massive REST API      │ │ │ KeychainStorage │ │ ResponseCache (SwiftData) │ │   Utils   │   │
+│      api.massive.com       │ │ └─────────────────┘ └───────────────────────────┘ └───────────┘   │
+│     (external service)     │ │                                                                   │
+└────────────────────────────┘ └───────────────────────────────────────────────────────────────────┘
+```
+
+The app is split into three local Swift packages, each made of several modules. The Xcode app target is a thin shell that only launches `Main`.
+
+| Layer | Module | Role |
+|---|---|---|
+| **App** | `Main` | Tab bar, settings sheet, and the composition root (`AppDependencies`) that creates every service |
+| | `Feature*` | One module per tab or screen: views, ViewModels, service protocol, and live and mock services |
+| | `MarketUI` | Watchlist row, quote header and daily closes shared by Stocks and Crypto |
+| | `Shared` | Load state, shared views, formatting |
+| | `DesignSystem` | Colors, spacing and reusable components (`ChangePill`, `StatRow`, `TrendLineChart`…) |
+| **MassiveKit** | `MassiveClient` | `URLSession` client, plus `CachingHTTPClient` (network first, falls back to the last saved response) |
+| | `MassiveAPI` | REST endpoint definitions and response models (DTOs) |
+| | `MassiveAuth` | API key provider backed by the Keychain |
+| | `MassiveShared` | `Endpoint`, `NetworkError` |
+| **Bedrock** | `KeychainStorage` · `ResponseCache` · `Utils` | App-independent building blocks: Keychain wrapper, SwiftData response store, date helpers |
+
+**Key ideas**
+- **One-way dependencies.** Each layer only uses the one below it. Features never import each other, and lower layers know nothing about the ones above.
+- **MVVM with dependency injection.** Each feature defines a service protocol. ViewModels receive the service through their initializer, and only `Main` creates the real network client. Live and mock implementations make previews and tests straightforward.
+- **Caching built into the network layer.** `CachingHTTPClient` saves every response and falls back to the last saved one when the network fails, so features don't need to know about caching.
+
 ## Features
 
 
@@ -56,38 +110,6 @@ Five Federal Reserve datasets, each with a list of recent observations and a det
 
 ### Offline and rate-limit friendly
 Every successful API response is saved on the device with SwiftData. Each load tries the network first; if it fails because you're offline or over the API limit, the app shows the last saved data instead.
-
-## Architecture
-
-The app uses MVVM and is split into three local Swift packages, each made of several modules. The Xcode app target is a thin shell that only launches `Main`.
-
-```
-EconomyAndMarketsNow (app target)
-        │
-        ▼
-App ─────────── UI layer
-  Main            Tab bar, settings sheet, and the composition root (AppDependencies)
-  Feature*        Stocks, Crypto, Economy, Currency, Settings: one module per feature
-  MarketUI        Watchlist row, quote header and daily closes shared by Stocks and Crypto
-  Shared          Load state, shared views, formatting
-  DesignSystem    Colors, spacing, reusable components (incl. TrendLineChart)
-        │
-        ▼
-MassiveKit ──── Network layer
-  MassiveClient   URLSession client and the caching client
-  MassiveAPI      REST endpoints and response models
-  MassiveAuth     API key storage
-  MassiveShared   Endpoint, errors
-        │
-        ▼
-Bedrock ─────── App-independent utilities
-  KeychainStorage, ResponseCache (SwiftData), Utils
-```
-
-**Key ideas**
-- **One-way dependencies.** Features never import each other, and lower layers know nothing about the ones above.
-- **MVVM with dependency injection.** Each feature defines a service protocol. ViewModels receive the service through their initializer, and only `Main` creates the real network client. Live and mock implementations make previews and tests straightforward.
-- **Caching built into the network layer.** `CachingHTTPClient` wraps the network client, saves every response and falls back to the last saved one when the network fails, so features don't need to know about caching.
 
 ## Requirements
 - Xcode 26 or later
