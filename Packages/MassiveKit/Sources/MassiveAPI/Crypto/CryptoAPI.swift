@@ -20,14 +20,13 @@ public enum CryptoAPI {
     public static func snapshots(tickers: [String]) -> Endpoint<CryptoSnapshotsResponseDTO> {
         Endpoint(
             path: "/v2/snapshot/locale/global/markets/crypto/tickers",
-            queryItems: [URLQueryItem(name: "tickers", value: tickers.joined(separator: ","))],
-            cachePolicy: .live
+            queryItems: [URLQueryItem(name: "tickers", value: tickers.joined(separator: ","))]
         )
     }
 
     /// `GET /v2/snapshot/locale/global/markets/crypto/tickers/{ticker}` (requires a plan with snapshot access).
     public static func snapshot(ticker: String) -> Endpoint<CryptoSnapshotResponseDTO> {
-        Endpoint(path: "/v2/snapshot/locale/global/markets/crypto/tickers/\(ticker)", cachePolicy: .live)
+        Endpoint(path: "/v2/snapshot/locale/global/markets/crypto/tickers/\(ticker)")
     }
 
     /// `GET /v2/aggs/grouped/locale/global/market/crypto/{date}` — the daily bar of every crypto pair
@@ -35,9 +34,7 @@ public enum CryptoAPI {
     public static func groupedDaily(date: Date) -> Endpoint<MassiveListResponse<AggregateBarDTO>> {
         Endpoint(
             path: "/v2/aggs/grouped/locale/global/market/crypto/\(DateUtils.dayString(from: date))",
-            queryItems: [URLQueryItem(name: "adjusted", value: "true")],
-            // Large and fixed once the day has ended.
-            cachePolicy: .daily
+            queryItems: [URLQueryItem(name: "adjusted", value: "true")]
         )
     }
 
@@ -48,8 +45,7 @@ public enum CryptoAPI {
             queryItems: [
                 URLQueryItem(name: "adjusted", value: "true"),
                 URLQueryItem(name: "sort", value: "asc")
-            ],
-            cachePolicy: .intraday
+            ]
         )
     }
 }

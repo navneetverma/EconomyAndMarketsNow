@@ -21,9 +21,6 @@ public struct CurrencyRootView: View {
     public var body: some View {
         LoadStateView(viewModel.quotesState, retry: { await viewModel.loadQuotes() }) { quotes in
             List {
-                if let savedAt = viewModel.savedDataDate {
-                    SavedDataNote(date: savedAt)
-                }
                 ConverterSection(viewModel: viewModel)
                 MajorPairsSection(quotes: quotes)
             }
@@ -62,9 +59,6 @@ private struct ConverterSection: View {
             .disabled(!viewModel.canConvert)
 
             ConversionResult(state: viewModel.conversionState)
-            if let savedAt = viewModel.conversionSavedDate, viewModel.conversionState.value != nil {
-                SavedDataNote(date: savedAt)
-            }
         }
     }
 }

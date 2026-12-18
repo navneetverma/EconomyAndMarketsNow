@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import MassiveShared
 import Observation
 import Shared
 
@@ -16,8 +15,6 @@ public final class CurrencyViewModel {
 
     public private(set) var quotesState: LoadState<[CurrencyPairQuote]> = .idle
     public let pairs: [CurrencyPair]
-    /// When the shown data was saved, if a live update failed and saved data is shown instead.
-    public private(set) var savedDataDate: Date?
 
     // MARK: Converter
 
@@ -25,8 +22,6 @@ public final class CurrencyViewModel {
     public var toCurrency = "EUR"
     public var amount: Double = 100
     public private(set) var conversionState: LoadState<CurrencyConversion> = .idle
-    /// When the shown conversion was saved, if the live conversion failed.
-    public private(set) var conversionSavedDate: Date?
 
     private let service: any CurrencyServiceProtocol
 
@@ -46,18 +41,15 @@ public final class CurrencyViewModel {
         if quotesState.value == nil { quotesState = .loading }
         do {
             let (service, pairs) = (service, pairs)
-            let (quotes, savedAt) = try await StaleDataRecorder.recording {
-                try await withThrowingTaskGroup(of: CurrencyPairQuote.self) { group in
-                    for pair in pairs {
-                        group.addTask { try await service.previousClose(for: pair) }
-                    }
-                    var byID: [String: CurrencyPairQuote] = [:]
-                    for try await quote in group { byID[quote.id] = quote }
-                    return pairs.compactMap { byID[$0.id] }
+            let quotes = try await withThrowingTaskGroup(of: CurrencyPairQuote.self) { group in
+                for pair in pairs {
+                    group.addTask { try await service.previousClose(for: pair) }
                 }
+                var byID: [String: CurrencyPairQuote] = [:]
+                for try await quote in group { byID[quote.id] = quote }
+                return pairs.compactMap { byID[$0.id] }
             }
             quotesState = .loaded(quotes)
-            savedDataDate = savedAt
         } catch is CancellationError {
             return
         } catch {
@@ -73,12 +65,7 @@ public final class CurrencyViewModel {
         guard canConvert else { return }
         conversionState = .loading
         do {
-            let (service, amount, from, to) = (service, amount, fromCurrency, toCurrency)
-            let (result, savedAt) = try await StaleDataRecorder.recording {
-                try await service.convert(amount: amount, from: from, to: to)
-            }
-            conversionState = .loaded(result)
-            conversionSavedDate = savedAt
+            conversionState = .loaded(try await service.convert(amount: amount, from: fromCurrency, to: toCurrency))
         } catch is CancellationError {
             return
         } catch {

@@ -22,11 +22,12 @@ public struct ChangePill: View {
             .monospacedDigit()
             .foregroundStyle(.white)
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
             .frame(minWidth: 76, alignment: .trailing)
             .padding(.horizontal, Spacing.small)
             .padding(.vertical, Spacing.xSmall)
-            .background(color, in: .rect(cornerRadius: 6))
+            // Darker fills keep white text at ≥ 4.5:1 (WCAG 1.4.3).
+            .background(MarketColor.fillForChange(percent), in: .rect(cornerRadius: 6))
+            .accessibilityLabel(Text(Self.spokenDescription(for: percent)))
     }
 
     private var label: String {
@@ -34,9 +35,14 @@ public struct ChangePill: View {
         return (percent / 100).formatted(.percent.precision(.fractionLength(2)).sign(strategy: .always(includingZero: false)))
     }
 
-    private var color: Color {
-        guard let percent, percent != 0 else { return .gray }
-        return MarketColor.forChange(percent)
+    /// The change in words for VoiceOver, e.g. "up 2.22 percent", "down 1.11 percent", "unchanged".
+    /// Direction is spoken rather than relying on the pill's color (WCAG 1.4.1).
+    public static func spokenDescription(for percent: Double?) -> String {
+        guard let percent else { return String(localized: "change not available") }
+        let magnitude = abs(percent).formatted(.number.precision(.fractionLength(2)))
+        if percent > 0 { return String(localized: "up \(magnitude) percent") }
+        if percent < 0 { return String(localized: "down \(magnitude) percent") }
+        return String(localized: "unchanged")
     }
 }
 

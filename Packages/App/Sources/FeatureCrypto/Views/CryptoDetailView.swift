@@ -21,7 +21,7 @@ struct CryptoDetailView: View {
 
     var body: some View {
         LoadStateView(viewModel.state, retry: { await viewModel.load() }) { detail in
-            CryptoDetailList(asset: viewModel.asset, detail: detail, savedDataDate: viewModel.savedDataDate)
+            CryptoDetailList(asset: viewModel.asset, detail: detail)
                 .refreshable { await viewModel.load() }
         }
         .navigationTitle(viewModel.asset.symbol)
@@ -32,7 +32,6 @@ struct CryptoDetailView: View {
 private struct CryptoDetailList: View {
     let asset: CryptoAsset
     let detail: CryptoDetail
-    let savedDataDate: Date?
 
     private func price(_ value: Double) -> String {
         value.priceFormatted(fractionDigits: priceFractionDigits(for: value))
@@ -40,9 +39,6 @@ private struct CryptoDetailList: View {
 
     var body: some View {
         List {
-            if let savedDataDate {
-                SavedDataNote(date: savedDataDate)
-            }
             Section {
                 MarketQuoteHeader(
                     name: asset.name,

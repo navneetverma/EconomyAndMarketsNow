@@ -55,7 +55,7 @@ Five Federal Reserve datasets, each with a list of recent observations and a det
 - A button to clear saved data.
 
 ### Offline and rate-limit friendly
-API responses are cached on the device with SwiftData. Recent data is reused without making a new request. If a request fails because you're offline or over the API limit, the app shows the last saved data with a note saying when it was saved.
+Every successful API response is saved on the device with SwiftData. Each load tries the network first; if it fails because you're offline or over the API limit, the app shows the last saved data instead.
 
 ## Architecture
 
@@ -77,7 +77,7 @@ MassiveKit ──── Network layer
   MassiveClient   URLSession client and the caching client
   MassiveAPI      REST endpoints and response models
   MassiveAuth     API key storage
-  MassiveShared   Endpoint, errors, cache policy
+  MassiveShared   Endpoint, errors
         │
         ▼
 Bedrock ─────── App-independent utilities
@@ -87,7 +87,7 @@ Bedrock ─────── App-independent utilities
 **Key ideas**
 - **One-way dependencies.** Features never import each other, and lower layers know nothing about the ones above.
 - **MVVM with dependency injection.** Each feature defines a service protocol. ViewModels receive the service through their initializer, and only `Main` creates the real network client. Live and mock implementations make previews and tests straightforward.
-- **Caching built into the network layer.** `CachingHTTPClient` wraps the network client and applies each endpoint's cache policy, so features don't need to know about caching.
+- **Caching built into the network layer.** `CachingHTTPClient` wraps the network client, saves every response and falls back to the last saved one when the network fails, so features don't need to know about caching.
 
 ## Requirements
 - Xcode 26 or later

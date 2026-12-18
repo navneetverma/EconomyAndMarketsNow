@@ -46,9 +46,6 @@ private struct CryptoWatchlistView: View {
 
     var body: some View {
         List {
-            if let savedAt = viewModel.savedDataDate {
-                SavedDataNote(date: savedAt)
-            }
             if let message = viewModel.errorMessage {
                 Section {
                     Label(message, systemImage: "exclamationmark.triangle")

@@ -17,19 +17,11 @@ public struct Endpoint<Response: Decodable & Sendable>: Sendable {
     public let path: String
     public let method: HTTPMethod
     public let queryItems: [URLQueryItem]
-    /// How long responses stay fresh in the response cache, and how long they may be used as a fallback.
-    public let cachePolicy: CachePolicy
 
-    public init(
-        path: String,
-        method: HTTPMethod = .get,
-        queryItems: [URLQueryItem] = [],
-        cachePolicy: CachePolicy = .none
-    ) {
+    public init(path: String, method: HTTPMethod = .get, queryItems: [URLQueryItem] = []) {
         self.path = path
         self.method = method
         self.queryItems = queryItems
-        self.cachePolicy = cachePolicy
     }
 
     /// Identifies this request in the response cache: method, path and query items sorted by name,

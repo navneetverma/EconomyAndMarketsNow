@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import MassiveShared
 import Observation
 import Shared
 
@@ -16,8 +15,6 @@ public final class CryptoViewModel {
     public let watchlist: [CryptoAsset]
     /// Quotes keyed by Massive ticker ("X:BTCUSD").
     public private(set) var quotesState: LoadState<[String: CryptoQuote]> = .idle
-    /// When the shown data was saved, if a live update failed and saved data is shown instead.
-    public private(set) var savedDataDate: Date?
     /// Text in the search field.
     public var searchText = ""
 
@@ -82,10 +79,7 @@ public final class CryptoViewModel {
     public func load() async {
         if quotesState.value == nil { quotesState = .loading }
         do {
-            let (service, tickers) = (service, watchlist.map(\.ticker))
-            let (quotes, savedAt) = try await StaleDataRecorder.recording { try await service.quotes(for: tickers) }
-            quotesState = .loaded(quotes)
-            savedDataDate = savedAt
+            quotesState = .loaded(try await service.quotes(for: watchlist.map(\.ticker)))
         } catch is CancellationError {
             return
         } catch {

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import MassiveShared
 import Observation
 import Shared
 
@@ -14,8 +13,6 @@ import Shared
 @Observable
 public final class DatasetViewModel<Item: EconomicObservation> {
     public private(set) var state: LoadState<[Item]> = .idle
-    /// When the shown data was saved, if a live update failed and saved data is shown instead.
-    public private(set) var savedDataDate: Date?
 
     private let fetch: @Sendable () async throws -> [Item]
 
@@ -33,9 +30,7 @@ public final class DatasetViewModel<Item: EconomicObservation> {
     public func load() async {
         if state.value == nil { state = .loading }
         do {
-            let (items, savedAt) = try await StaleDataRecorder.recording { try await fetch() }
-            state = .loaded(items)
-            savedDataDate = savedAt
+            state = .loaded(try await fetch())
         } catch is CancellationError {
             return
         } catch {

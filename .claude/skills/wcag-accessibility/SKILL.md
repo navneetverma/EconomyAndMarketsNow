@@ -56,7 +56,7 @@ Apply this to one view (or a feature's views) at a time. Goal: the view meets **
 | WCAG | Check | SwiftUI |
 |---|---|---|
 | 4.1.2 Name, role, value | Each control exposes name, role (trait), value/state | `.accessibilityLabel`, `.accessibilityValue`, `.accessibilityAddTraits(.isButton / .isSelected / .isHeader)`; custom controls → `.accessibilityRepresentation { Toggle(...) }` or `.accessibilityAdjustableAction` |
-| 4.1.3 Status messages | Async results/errors announced without moving focus | `AccessibilityNotification.Announcement("…").post()` after load failure, conversion result, saved-data fallback |
+| 4.1.3 Status messages | Async results/errors announced without moving focus | `AccessibilityNotification.Announcement("…").post()` after load failure, conversion result |
 
 ## Project patterns
 

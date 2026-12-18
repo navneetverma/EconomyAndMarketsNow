@@ -17,13 +17,12 @@ public enum ForexAPI {
             queryItems: [
                 URLQueryItem(name: "amount", value: String(amount)),
                 URLQueryItem(name: "precision", value: String(precision))
-            ],
-            cachePolicy: .live
+            ]
         )
     }
 
     /// `GET /v2/aggs/ticker/C:{from}{to}/prev` — the previous day's bar for a currency pair.
     public static func previousClose(from: String, to: String) -> Endpoint<MassiveListResponse<AggregateBarDTO>> {
-        Endpoint(path: "/v2/aggs/ticker/C:\(from)\(to)/prev", cachePolicy: .hourly)
+        Endpoint(path: "/v2/aggs/ticker/C:\(from)\(to)/prev")
     }
 }

@@ -26,8 +26,16 @@ public struct MarketQuoteRow: View {
         self.isLoading = isLoading
     }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     public var body: some View {
-        HStack(spacing: Spacing.medium) {
+        // At accessibility text sizes, stack the price under the name instead of squeezing
+        // both onto one line (WCAG 1.4.4, 1.4.10).
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.small))
+            : AnyLayout(HStackLayout(spacing: Spacing.medium))
+
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: symbol)
                     .font(.headline)
@@ -35,12 +43,14 @@ public struct MarketQuoteRow: View {
                     Text(verbatim: name)
                         .font(.subheadline)
                         .foregroundStyle(.detailText)
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 }
             }
-            Spacer(minLength: Spacing.small)
-            VStack(alignment: .trailing, spacing: Spacing.xSmall) {
-                Text(price.map { $0.priceFormatted(fractionDigits: priceFractionDigits(for: $0)) } ?? "—")
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: Spacing.small)
+            }
+            VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: Spacing.xSmall) {
+                Text(formattedPrice ?? "—")
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
                 ChangePill(percent: changePercent)
@@ -48,7 +58,27 @@ public struct MarketQuoteRow: View {
             .redacted(reason: isLoading ? .placeholder : [])
         }
         .padding(.vertical, Spacing.xSmall)
-        .accessibilityElement(children: .combine)
+        // One VoiceOver element per row, read as a sentence (WCAG 1.3.1, 4.1.2):
+        // "AAPL, Apple Inc." … "231.42, up 1.18 percent".
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(accessibilityName))
+        .accessibilityValue(Text(accessibilityPriceValue))
+    }
+
+    private var formattedPrice: String? {
+        price.map { $0.priceFormatted(fractionDigits: priceFractionDigits(for: $0)) }
+    }
+
+    /// Starts with the visible symbol so Voice Control commands match (WCAG 2.5.3).
+    private var accessibilityName: String {
+        guard let name else { return symbol }
+        return "\(symbol), \(name)"
+    }
+
+    private var accessibilityPriceValue: String {
+        if isLoading { return String(localized: "Loading price") }
+        guard let formattedPrice else { return String(localized: "Price not available") }
+        return "\(formattedPrice), \(ChangePill.spokenDescription(for: changePercent))"
     }
 }
 

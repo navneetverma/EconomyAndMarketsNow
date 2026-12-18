@@ -13,7 +13,7 @@ import Utils
 public enum StocksAPI {
     /// `GET /v2/snapshot/locale/us/markets/stocks/tickers/{ticker}` (requires a plan with snapshot access).
     public static func snapshot(ticker: String) -> Endpoint<StockSnapshotResponseDTO> {
-        Endpoint(path: "/v2/snapshot/locale/us/markets/stocks/tickers/\(ticker)", cachePolicy: .live)
+        Endpoint(path: "/v2/snapshot/locale/us/markets/stocks/tickers/\(ticker)")
     }
 
     /// `GET /v2/snapshot/locale/us/markets/stocks/tickers?tickers=…` — snapshots for several tickers
@@ -21,8 +21,7 @@ public enum StocksAPI {
     public static func snapshots(tickers: [String]) -> Endpoint<StockSnapshotsResponseDTO> {
         Endpoint(
             path: "/v2/snapshot/locale/us/markets/stocks/tickers",
-            queryItems: [URLQueryItem(name: "tickers", value: tickers.joined(separator: ","))],
-            cachePolicy: .live
+            queryItems: [URLQueryItem(name: "tickers", value: tickers.joined(separator: ","))]
         )
     }
 
@@ -32,9 +31,7 @@ public enum StocksAPI {
     public static func groupedDaily(date: Date, adjusted: Bool = true) -> Endpoint<MassiveListResponse<AggregateBarDTO>> {
         Endpoint(
             path: "/v2/aggs/grouped/locale/us/market/stocks/\(DateUtils.dayString(from: date))",
-            queryItems: [URLQueryItem(name: "adjusted", value: String(adjusted))],
-            // Large (1–2 MB) and fixed once a session has closed.
-            cachePolicy: .daily
+            queryItems: [URLQueryItem(name: "adjusted", value: String(adjusted))]
         )
     }
 
@@ -42,8 +39,7 @@ public enum StocksAPI {
     public static func previousClose(ticker: String, adjusted: Bool = true) -> Endpoint<MassiveListResponse<AggregateBarDTO>> {
         Endpoint(
             path: "/v2/aggs/ticker/\(ticker)/prev",
-            queryItems: [URLQueryItem(name: "adjusted", value: String(adjusted))],
-            cachePolicy: .hourly
+            queryItems: [URLQueryItem(name: "adjusted", value: String(adjusted))]
         )
     }
 
@@ -54,8 +50,7 @@ public enum StocksAPI {
             queryItems: [
                 URLQueryItem(name: "adjusted", value: String(adjusted)),
                 URLQueryItem(name: "sort", value: "asc")
-            ],
-            cachePolicy: .intraday
+            ]
         )
     }
 }

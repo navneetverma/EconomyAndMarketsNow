@@ -46,9 +46,6 @@ private struct WatchlistView: View {
 
     var body: some View {
         List {
-            if let savedAt = viewModel.savedDataDate {
-                SavedDataNote(date: savedAt)
-            }
             if let message = viewModel.errorMessage {
                 Section {
                     Label(message, systemImage: "exclamationmark.triangle")
@@ -73,15 +70,20 @@ private struct WatchlistView: View {
                 }
             } footer: {
                 if viewModel.showsPreviousClose {
+                    // Opaque gray: the default footer style is about 3.3:1 on grouped backgrounds (WCAG 1.4.3).
                     Text("Prices are as of the last market close.")
+                        .foregroundStyle(.detailText)
                 }
             }
 
             if let symbol = viewModel.lookupSymbol {
-                Section("Other Symbols") {
+                Section {
                     NavigationLink(value: Equity(ticker: symbol, name: nil)) {
                         Label("Look Up \(symbol)", systemImage: "magnifyingglass")
                     }
+                } header: {
+                    Text("Other Symbols")
+                        .foregroundStyle(.detailText)
                 }
             }
         }
@@ -91,6 +93,11 @@ private struct WatchlistView: View {
             }
         }
         .refreshable { await viewModel.load() }
+        // Announce load failures, which appear without moving focus (WCAG 4.1.3).
+        .onChange(of: viewModel.errorMessage) { _, message in
+            guard let message else { return }
+            AccessibilityNotification.Announcement(String(localized: "Couldn't load prices. \(message)")).post()
+        }
     }
 }
 

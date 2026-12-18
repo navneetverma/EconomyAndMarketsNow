@@ -44,46 +44,32 @@ struct CurrencyConversionTests {
         #expect(conversion.amount == 250)
     }
 
-    @Test func differentAmountsShareOneSavedRate() async throws {
-        let loader = QueueLoader([.success(conversionBody(from: "USD", to: "EUR", rate: 0.92))])
+    @Test func everyAmountRequestsTheSameUnitRate() async throws {
+        let loader = QueueLoader([
+            .success(conversionBody(from: "USD", to: "EUR", rate: 0.92)),
+            .success(conversionBody(from: "USD", to: "EUR", rate: 0.93))
+        ])
         let service = LiveCurrencyService(client: CachingHTTPClient(loader: loader, cache: InMemoryResponseCache()))
 
         let first = try await service.convert(amount: 100, from: "USD", to: "EUR")
         let second = try await service.convert(amount: 2_500, from: "USD", to: "EUR")
 
         #expect(abs(first.converted - 92) < 0.000_001)
-        #expect(abs(second.converted - 2_300) < 0.000_001)
-        // The second amount was served from the saved one-unit rate.
-        #expect(loader.requestedKeys.count == 1)
+        #expect(abs(second.converted - 2_325) < 0.000_001)
+        // Both amounts share one request (and so one saved entry): the rate for 1 unit.
+        #expect(Set(loader.requestedKeys).count == 1)
         #expect(loader.requestedKeys.first?.contains("amount=1.0") == true)
     }
 
     @Test func savedRateConvertsNewAmountWhenOffline() async throws {
-        let clock = Clock()
         let loader = QueueLoader([
             .success(conversionBody(from: "USD", to: "JPY", rate: 154.3)),
             .failure(.rateLimited)
         ])
-        let cache = InMemoryResponseCache()
-        let service = LiveCurrencyService(
-            client: CachingHTTPClient(loader: loader, cache: cache, now: { clock.now })
-        )
+        let service = LiveCurrencyService(client: CachingHTTPClient(loader: loader, cache: InMemoryResponseCache()))
         _ = try await service.convert(amount: 1, from: "USD", to: "JPY")
-        clock.advance(by: 3_600) // Past the one-minute freshness window.
 
-        let (conversion, savedAt) = try await StaleDataRecorder.recording {
-            try await service.convert(amount: 10, from: "USD", to: "JPY")
-        }
+        let conversion = try await service.convert(amount: 10, from: "USD", to: "JPY")
         #expect(abs(conversion.converted - 1_543) < 0.000_001)
-        #expect(savedAt != nil)
     }
-}
-
-/// A settable clock.
-nonisolated private final class Clock: @unchecked Sendable {
-    private let lock = NSLock()
-    private var date = Date(timeIntervalSince1970: 1_765_929_600)
-
-    var now: Date { lock.withLock { date } }
-    func advance(by seconds: TimeInterval) { lock.withLock { date += seconds } }
 }

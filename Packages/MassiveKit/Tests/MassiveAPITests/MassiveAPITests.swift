@@ -142,20 +142,6 @@ struct EndpointTests {
             == "https://api.massive.com/v2/aggs/grouped/locale/global/market/crypto/2025-12-17?adjusted=true")
         #expect(CryptoAPI.dailyBars(ticker: "X:BTCUSD", from: day, to: day).url(relativeTo: base)?.absoluteString
             == "https://api.massive.com/v2/aggs/ticker/X:BTCUSD/range/1/day/2025-12-17/2025-12-17?adjusted=true&sort=asc")
-        #expect(CryptoAPI.snapshots(tickers: []).cachePolicy == .live)
-        #expect(CryptoAPI.groupedDaily(date: day).cachePolicy == .daily)
-    }
-
-    @Test func cachePolicies() {
-        let day = Date(timeIntervalSince1970: 1_765_929_600)
-        #expect(StocksAPI.snapshots(tickers: ["AAPL"]).cachePolicy == .live)
-        #expect(StocksAPI.snapshot(ticker: "AAPL").cachePolicy == .live)
-        #expect(StocksAPI.dailyBars(ticker: "AAPL", from: day, to: day).cachePolicy == .intraday)
-        #expect(StocksAPI.groupedDaily(date: day).cachePolicy == .daily)
-        #expect(ForexAPI.conversion(from: "USD", to: "EUR", amount: 1).cachePolicy == .live)
-        #expect(ForexAPI.previousClose(from: "EUR", to: "USD").cachePolicy == .hourly)
-        #expect(EconomyAPI.fundingConditions().cachePolicy == .daily)
-        #expect(EconomyAPI.laborMarket().cachePolicy == .daily)
     }
 
     @Test func forexPrevURL() throws {

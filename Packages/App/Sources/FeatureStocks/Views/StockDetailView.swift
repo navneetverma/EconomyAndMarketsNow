@@ -21,7 +21,7 @@ struct StockDetailView: View {
 
     var body: some View {
         LoadStateView(viewModel.state, retry: { await viewModel.load() }) { detail in
-            StockDetailList(equity: viewModel.equity, detail: detail, savedDataDate: viewModel.savedDataDate)
+            StockDetailList(equity: viewModel.equity, detail: detail)
                 .refreshable { await viewModel.load() }
         }
         .navigationTitle(viewModel.equity.ticker)
@@ -32,13 +32,9 @@ struct StockDetailView: View {
 private struct StockDetailList: View {
     let equity: Equity
     let detail: StockDetail
-    let savedDataDate: Date?
 
     var body: some View {
         List {
-            if let savedDataDate {
-                SavedDataNote(date: savedDataDate)
-            }
             Section {
                 MarketQuoteHeader(
                     name: equity.name,

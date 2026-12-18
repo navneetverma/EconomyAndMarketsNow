@@ -22,9 +22,6 @@ struct ObservationListView<Item: EconomicObservation, Headline: View, Detail: Vi
     var body: some View {
         LoadStateView(viewModel.state, retry: { await viewModel.load() }) { items in
             List {
-                if let savedAt = viewModel.savedDataDate {
-                    SavedDataNote(date: savedAt)
-                }
                 if items.isEmpty {
                     ContentUnavailableView("No Observations", systemImage: dataset.systemImage)
                 }
