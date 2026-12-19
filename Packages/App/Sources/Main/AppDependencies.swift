@@ -53,7 +53,7 @@ public struct AppDependencies {
         let client = CachingHTTPClient(
             loader: MassiveHTTPClient(apiKeyProvider: keyStore),
             cache: cache,
-            maxAge: responseMaxAge //max age
+            maxAge: responseMaxAge
         )
         return AppDependencies(
             keyStore: keyStore,
