@@ -83,14 +83,6 @@ nonisolated public struct CryptoQuote: Equatable, Sendable {
 /// Everything the crypto detail screen shows.
 nonisolated public struct CryptoDetail: Equatable, Sendable {
     public let quote: CryptoQuote
-    /// Daily bars, newest first. Empty when the history couldn't load.
+    /// Daily bars, newest first.
     public let bars: [PriceBar]
-    /// Why the history couldn't load, shown in place of the chart; `nil` when it loaded.
-    public let historyError: String?
-
-    public init(quote: CryptoQuote, bars: [PriceBar], historyError: String? = nil) {
-        self.quote = quote
-        self.bars = bars
-        self.historyError = historyError
-    }
 }

@@ -1,14 +1,13 @@
 //
 //  MassiveAPITests.swift
-//  MassiveAPITests
+//  MassiveKitTests
 //
 //  Created by Navneet Verma on 12/4/26.
 //
 
 import Foundation
 import Testing
-@testable import MassiveAPI
-import MassiveShared
+@testable import MassiveKit
 
 struct DecodingTests {
     private func fixture(_ name: String) throws -> Data {

@@ -1,13 +1,11 @@
 //
 //  MassiveHTTPClient.swift
-//  MassiveClient
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/3/26.
 //
 
 import Foundation
-import MassiveAuth
-import MassiveShared
 
 /// URLSession-backed `HTTPClient` for the Massive REST API.
 public struct MassiveHTTPClient: HTTPClient, HTTPDataLoader {

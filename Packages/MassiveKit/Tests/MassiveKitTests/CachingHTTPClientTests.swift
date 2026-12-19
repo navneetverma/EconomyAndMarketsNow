@@ -1,15 +1,13 @@
 //
 //  CachingHTTPClientTests.swift
-//  MassiveClientTests
+//  MassiveKitTests
 //
 //  Created by Navneet Verma on 12/13/26.
 //
 
 import Foundation
 import Testing
-@testable import MassiveClient
-import MassiveShared
-import ResponseCache
+@testable import MassiveKit
 
 private struct Payload: Decodable, Sendable, Equatable {
     let value: Int
@@ -61,14 +59,8 @@ struct CachingHTTPClientTests {
         #expect(loader.callCount == 2)
     }
 
-    @Test(arguments: [
-        NetworkError.rateLimited,
-        NetworkError.transport("offline"),
-        NetworkError.http(statusCode: 503),
-        NetworkError.invalidResponse
-    ])
-    func temporaryFailureReturnsLastSavedValue(error: NetworkError) async throws {
-        let client = client(StubLoader([.success(body(1)), .failure(error)]))
+    @Test func offlineReturnsLastSavedValue() async throws {
+        let client = client(StubLoader([.success(body(1)), .failure(NetworkError.transport("offline"))]))
         _ = try await client.send(endpoint)
         #expect(try await client.send(endpoint) == Payload(value: 1))
     }
@@ -76,19 +68,27 @@ struct CachingHTTPClientTests {
     @Test func savedValueIsUsedHoweverOld() async throws {
         let longAgo = Date(timeIntervalSince1970: 0)
         await cache.store(body(7), forKey: endpoint.cacheKey, at: longAgo)
-        let client = client(StubLoader([.failure(NetworkError.rateLimited)]))
+        let client = client(StubLoader([.failure(NetworkError.transport("offline"))]))
         #expect(try await client.send(endpoint) == Payload(value: 7))
     }
 
-    @Test func temporaryFailureWithNothingSavedThrows() async {
-        let client = client(StubLoader([.failure(NetworkError.rateLimited)]))
-        await #expect(throws: NetworkError.rateLimited) {
+    @Test func offlineWithNothingSavedThrows() async {
+        let client = client(StubLoader([.failure(NetworkError.transport("offline"))]))
+        await #expect(throws: NetworkError.transport("offline")) {
             try await client.send(endpoint)
         }
     }
 
-    @Test(arguments: [NetworkError.forbidden, NetworkError.unauthorized, NetworkError.missingAPIKey, NetworkError.http(statusCode: 404)])
-    func credentialAndPlanErrorsAreNeverMasked(error: NetworkError) async throws {
+    @Test(arguments: [
+        NetworkError.rateLimited,
+        NetworkError.http(statusCode: 503),
+        NetworkError.invalidResponse,
+        NetworkError.forbidden,
+        NetworkError.unauthorized,
+        NetworkError.missingAPIKey,
+        NetworkError.http(statusCode: 404)
+    ])
+    func onlineFailuresAreNeverMasked(error: NetworkError) async throws {
         let client = client(StubLoader([.success(body(1)), .failure(error)]))
         _ = try await client.send(endpoint)
         await #expect(throws: error) {

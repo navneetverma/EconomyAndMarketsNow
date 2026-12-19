@@ -1,13 +1,11 @@
 //
 //  StocksAPI.swift
-//  MassiveAPI
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/4/26.
 //
 
 import Foundation
-import MassiveShared
-import Utils
 
 /// REST endpoints for US stocks.
 public enum StocksAPI {

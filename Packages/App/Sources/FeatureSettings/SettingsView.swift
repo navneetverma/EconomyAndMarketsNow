@@ -6,8 +6,7 @@
 //
 
 import DesignSystem
-import MassiveAuth
-import ResponseCache
+import MassiveKit
 import SwiftUI
 
 /// Lets the user add, replace or remove their Massive API key.

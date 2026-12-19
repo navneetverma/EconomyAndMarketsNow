@@ -6,9 +6,8 @@
 //
 
 import Foundation
-import MassiveAuth
+import MassiveKit
 import Observation
-import ResponseCache
 
 @Observable
 public final class SettingsViewModel {

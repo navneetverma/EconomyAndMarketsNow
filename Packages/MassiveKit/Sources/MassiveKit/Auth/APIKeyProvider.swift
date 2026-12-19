@@ -1,12 +1,11 @@
 //
 //  APIKeyProvider.swift
-//  MassiveAuth
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/2/26.
 //
 
 import Foundation
-import MassiveShared
 
 /// Supplies the Massive API key for outgoing requests.
 public protocol APIKeyProvider: Sendable {

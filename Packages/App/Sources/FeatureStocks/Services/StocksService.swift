@@ -7,10 +7,7 @@
 
 import Foundation
 import MarketUI
-import MassiveAPI
-import MassiveClient
-import MassiveShared
-import Utils
+import MassiveKit
 
 /// The Stocks feature's view of the network layer.
 nonisolated public protocol StocksServiceProtocol: Sendable {
@@ -46,8 +43,8 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
             } catch NetworkError.forbidden {
                 // Snapshots need a paid plan; use end-of-day data, which every plan includes.
                 snapshots.markUnavailable()
-            } catch let error as NetworkError where error.isTemporary {
-                // Rate limited or offline with no saved snapshot: saved end-of-day data may still exist.
+            } catch let error as NetworkError where error.isOffline {
+                // Offline with no saved snapshot: saved end-of-day data may still exist.
             }
         }
         return try await endOfDayQuotes(for: tickers)
@@ -58,14 +55,14 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
     private func endOfDayQuotes(for tickers: [String]) async throws -> [String: StockQuote] {
         let wanted = Set(tickers)
         var sessions: [[String: AggregateBarResponse]] = []
-        var lastTemporaryError: NetworkError?
+        var offlineError: NetworkError?
         for day in TradingCalendar.recentSessionDays(before: now(), count: Self.maxSessionLookback) {
             let bars: [AggregateBarResponse]
             do {
                 bars = try await client.send(StocksAPI.groupedDaily(date: day)).results
-            } catch let error as NetworkError where error.isTemporary {
-                // Couldn't fetch this day and nothing was saved for it; an older saved day may do.
-                lastTemporaryError = error
+            } catch let error as NetworkError where error.isOffline {
+                // Offline and nothing was saved for this day; an older saved day may do.
+                offlineError = error
                 continue
             }
             // Empty on market holidays.
@@ -77,7 +74,7 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
             if sessions.count == 2 { break }
         }
         guard let latest = sessions.first else {
-            if let lastTemporaryError { throw lastTemporaryError }
+            if let offlineError { throw offlineError }
             return [:]
         }
         let previous = sessions.dropFirst().first ?? [:]
@@ -107,8 +104,8 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
             } catch NetworkError.forbidden {
                 // Snapshots need a paid plan; use the previous close, which every plan includes.
                 snapshots.markUnavailable()
-            } catch let error as NetworkError where error.isTemporary {
-                // Rate limited or offline with no saved snapshot: saved daily bars may still exist.
+            } catch let error as NetworkError where error.isOffline {
+                // Offline with no saved snapshot: saved daily bars may still exist.
             }
         }
         return try await previousCloseQuote(for: ticker)

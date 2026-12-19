@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import MassiveShared
+import MassiveKit
 
 /// Why a load failed, reduced to what the UI needs to decide how to present it.
 public enum LoadFailure: Equatable, Sendable {
@@ -21,24 +21,6 @@ public enum LoadFailure: Equatable, Sendable {
         } else {
             self = .message(error.localizedDescription)
         }
-    }
-
-    /// A user-facing description of the failure.
-    public var message: String {
-        switch self {
-        case .missingAPIKey: NetworkError.missingAPIKey.localizedDescription
-        case .message(let message): message
-        }
-    }
-}
-
-/// Runs `operation` and captures its outcome, so several loads can run concurrently
-/// and each failure can be handled on its own.
-public func capturingResult<Value>(_ operation: () async throws -> Value) async -> Result<Value, any Error> {
-    do {
-        return .success(try await operation())
-    } catch {
-        return .failure(error)
     }
 }
 

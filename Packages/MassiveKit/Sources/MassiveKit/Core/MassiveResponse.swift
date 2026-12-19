@@ -1,6 +1,6 @@
 //
 //  MassiveResponse.swift
-//  MassiveShared
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/2/26.
 //

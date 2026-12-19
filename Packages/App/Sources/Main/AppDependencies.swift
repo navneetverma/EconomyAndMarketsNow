@@ -10,10 +10,7 @@ import FeatureCurrency
 import FeatureEconomy
 import FeatureStocks
 import Foundation
-import MassiveAuth
-import MassiveClient
-import os
-import ResponseCache
+import MassiveKit
 
 /// The composition root: the only place concrete network types are created.
 /// Features receive just the service protocols they need.
@@ -44,12 +41,12 @@ public struct AppDependencies {
         self.currencyService = currencyService
     }
 
-    /// Production wiring: Keychain-backed key, live Massive client behind a SwiftData response cache.
+    /// Production wiring: Keychain-backed key, live Massive client behind an on-disk response cache.
     public static func live(
         keychainService: String = Bundle.main.bundleIdentifier ?? "EconomyAndMarketsNow"
     ) -> AppDependencies {
         let keyStore = KeychainAPIKeyProvider(service: keychainService)
-        let cache = makeResponseCache()
+        let cache = FileResponseCache()
         let client = CachingHTTPClient(loader: MassiveHTTPClient(apiKeyProvider: keyStore), cache: cache)
         return AppDependencies(
             keyStore: keyStore,
@@ -76,17 +73,5 @@ public struct AppDependencies {
     /// Deletes saved responses past the retention period.
     func pruneResponseCache(now: Date = .now) async {
         await responseCache.removeEntries(olderThan: now.addingTimeInterval(-Self.cacheRetention))
-    }
-
-    /// Opens the on-disk cache. If the store can't be opened, the app still works with an
-    /// in-memory cache for this session rather than failing.
-    private static func makeResponseCache() -> any ResponseCaching {
-        do {
-            return try SwiftDataResponseCache.make()
-        } catch {
-            Logger(subsystem: "EconomyAndMarketsNow", category: "Cache")
-                .error("Falling back to in-memory cache: \(error.localizedDescription, privacy: .public)")
-            return InMemoryResponseCache()
-        }
     }
 }

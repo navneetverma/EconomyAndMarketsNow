@@ -1,6 +1,6 @@
 //
 //  ForexResponses.swift
-//  MassiveAPI
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/4/26.
 //

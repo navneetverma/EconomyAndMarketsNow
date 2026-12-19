@@ -9,11 +9,8 @@ import Foundation
 import Testing
 @testable import FeatureStocks
 import MarketUI
-import MassiveAPI
-import MassiveClient
-import MassiveShared
+import MassiveKit
 import Shared
-import Utils
 
 /// An `HTTPClient` that answers each request path with a canned result.
 nonisolated final class StubHTTPClient: HTTPClient, @unchecked Sendable {
@@ -144,9 +141,9 @@ struct StocksServiceTests {
         #expect(quote.isPreviousClose)
     }
 
-    @Test func rateLimitedSnapshotFallsBackToEndOfDayData() async throws {
+    @Test func offlineSnapshotFallsBackToEndOfDayData() async throws {
         let client = StubHTTPClient([
-            snapshotsPath: .failure(.rateLimited),
+            snapshotsPath: .failure(.transport("offline")),
             groupedPath + "2025-12-16": grouped([("AAPL", 110)]),
             groupedPath + "2025-12-15": grouped([("AAPL", 100)])
         ])
@@ -167,10 +164,10 @@ struct StocksServiceTests {
         #expect(client.requestedPaths.filter { $0 == snapshotsPath }.count == 1)
     }
 
-    @Test func unavailableNewestDayUsesOlderDays() async throws {
+    @Test func offlineNewestDayUsesOlderSavedDays() async throws {
         let client = StubHTTPClient([
             snapshotsPath: .failure(.forbidden),
-            groupedPath + "2025-12-16": .failure(.rateLimited),
+            groupedPath + "2025-12-16": .failure(.transport("offline")),
             groupedPath + "2025-12-15": grouped([("AAPL", 105)]),
             groupedPath + "2025-12-12": grouped([("AAPL", 100)])
         ])
@@ -179,23 +176,19 @@ struct StocksServiceTests {
         #expect(quotes["AAPL"]?.changePercent == 5)
     }
 
-    @Test func rateLimitedEverywhereSurfacesRateLimit() async {
+    @Test func rateLimitIsReported() async {
         let client = StubHTTPClient([
-            snapshotsPath: .failure(.rateLimited),
-            groupedPath + "2025-12-16": .failure(.rateLimited),
-            groupedPath + "2025-12-15": .failure(.rateLimited),
-            groupedPath + "2025-12-12": .failure(.rateLimited),
-            groupedPath + "2025-12-11": .failure(.rateLimited),
-            groupedPath + "2025-12-10": .failure(.rateLimited)
+            snapshotsPath: .failure(.forbidden),
+            groupedPath + "2025-12-16": .failure(.rateLimited)
         ])
         await #expect(throws: NetworkError.rateLimited) {
             try await LiveStocksService(client: client, now: { now }).quotes(for: ["AAPL"])
         }
     }
 
-    @Test func detailQuoteFallsBackWhenSnapshotRateLimited() async throws {
+    @Test func offlineDetailQuoteFallsBackToDailyBars() async throws {
         let client = StubHTTPClient([
-            "/v2/snapshot/locale/us/markets/stocks/tickers/AAPL": .failure(.rateLimited),
+            "/v2/snapshot/locale/us/markets/stocks/tickers/AAPL": .failure(.transport("offline")),
             "/v2/aggs/ticker/AAPL/range/1/day/2025-12-07/2025-12-17": .success(Data(#"""
             {"status":"OK","results":[
               {"o":98,"h":101,"l":97,"c":100,"v":900,"t":1765515600000},
@@ -281,51 +274,13 @@ struct StockDetailViewModelTests {
         #expect(viewModel.state.value?.bars.first == PriceBar.samples.last)
     }
 
-    @Test func historyFailureStillShowsQuote() async {
+    @Test func rateLimitedHistoryShowsError() async {
         let viewModel = StockDetailViewModel(
             equity: Watchlist.default[0],
             service: MockStocksService(barsResult: .failure(NetworkError.rateLimited))
         )
         await viewModel.load()
-        #expect(viewModel.state.value?.quote == .sample)
-        #expect(viewModel.state.value?.bars.isEmpty == true)
-        #expect(viewModel.state.value?.historyError == NetworkError.rateLimited.localizedDescription)
-    }
-
-    @Test func endOfDayWatchlistQuoteIsReusedWithoutRequest() async {
-        let endOfDay = StockQuote(
-            ticker: "AAPL", price: 105, changePercent: 5, open: 101, high: 106, low: 100,
-            volume: 1000, previousClose: 100, isPreviousClose: true
-        )
-        // The quote request would fail; reusing the watchlist quote means it's never made.
-        let viewModel = StockDetailViewModel(
-            equity: Watchlist.default[0],
-            service: MockStocksService(quoteResult: .failure(NetworkError.unauthorized)),
-            knownQuote: endOfDay
-        )
-        await viewModel.load()
-        #expect(viewModel.state.value?.quote == endOfDay)
-        #expect(viewModel.state.value?.historyError == nil)
-    }
-
-    @Test func rateLimitedQuoteFallsBackToWatchlistQuote() async {
-        let viewModel = StockDetailViewModel(
-            equity: Watchlist.default[0],
-            service: MockStocksService(quoteResult: .failure(NetworkError.rateLimited)),
-            knownQuote: .sample(for: "AAPL")
-        )
-        await viewModel.load()
-        #expect(viewModel.state.value?.quote == .sample(for: "AAPL"))
-    }
-
-    @Test func credentialErrorsAreNotHiddenByWatchlistQuote() async {
-        let viewModel = StockDetailViewModel(
-            equity: Watchlist.default[0],
-            service: MockStocksService(quoteResult: .failure(NetworkError.unauthorized)),
-            knownQuote: .sample(for: "AAPL")
-        )
-        await viewModel.load()
-        #expect(viewModel.state == .failed(.message(NetworkError.unauthorized.localizedDescription)))
+        #expect(viewModel.state == .failed(.message(NetworkError.rateLimited.localizedDescription)))
     }
 
     @Test func missingKeyMapsToMissingAPIKeyFailure() async {

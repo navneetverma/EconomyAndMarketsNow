@@ -9,8 +9,7 @@ import Foundation
 import Testing
 @testable import FeatureCurrency
 @testable import FeatureEconomy
-import MassiveAPI
-import MassiveShared
+import MassiveKit
 import Shared
 
 struct EconomyServiceTests {

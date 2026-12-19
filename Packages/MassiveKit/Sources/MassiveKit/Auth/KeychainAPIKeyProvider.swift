@@ -1,12 +1,11 @@
 //
 //  KeychainAPIKeyProvider.swift
-//  MassiveAuth
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/2/26.
 //
 
 import Foundation
-import KeychainStorage
 
 /// Stores the Massive API key in the Keychain.
 public struct KeychainAPIKeyProvider: APIKeyStoring {

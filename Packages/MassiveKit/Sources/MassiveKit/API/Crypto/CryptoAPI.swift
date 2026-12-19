@@ -1,13 +1,11 @@
 //
 //  CryptoAPI.swift
-//  MassiveAPI
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/14/26.
 //
 
 import Foundation
-import MassiveShared
-import Utils
 
 /// Crypto snapshot responses have the same shape as stock snapshots.
 public typealias CryptoSnapshotResponse = StockSnapshotResponse
