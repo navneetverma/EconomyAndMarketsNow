@@ -17,16 +17,21 @@ public struct Endpoint<Response: Decodable & Sendable>: Sendable {
     public let path: String
     public let method: HTTPMethod
     public let queryItems: [URLQueryItem]
+    private let customCacheKey: String?
 
-    public init(path: String, method: HTTPMethod = .get, queryItems: [URLQueryItem] = []) {
+    /// - Parameter cacheKey: Overrides the derived key. Use it when the URL changes over time
+    ///   (e.g. a date range ending today) but the saved response should still be found later.
+    public init(path: String, method: HTTPMethod = .get, queryItems: [URLQueryItem] = [], cacheKey: String? = nil) {
         self.path = path
         self.method = method
         self.queryItems = queryItems
+        self.customCacheKey = cacheKey
     }
 
     /// Identifies this request in the response cache: method, path and query items sorted by name,
     /// so the same request always maps to the same entry. Credentials are not part of the key.
     public var cacheKey: String {
+        if let customCacheKey { return customCacheKey }
         let query = queryItems
             .sorted { ($0.name, $0.value ?? "") < ($1.name, $1.value ?? "") }
             .map { "\($0.name)=\($0.value ?? "")" }

@@ -136,6 +136,32 @@ public struct MarketQuoteHeader: View {
     }
 }
 
+/// Shown in place of the chart when the quote loaded but the price history didn't.
+public struct PriceHistoryUnavailableView: View {
+    private let message: String
+    private let retry: () async -> Void
+
+    public init(message: String, retry: @escaping () async -> Void) {
+        self.message = message
+        self.retry = retry
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            Label("Price history isn't available right now.", systemImage: "chart.line.downtrend.xyaxis")
+                .font(.subheadline.weight(.semibold))
+            Text(verbatim: message)
+                .font(.footnote)
+                .foregroundStyle(.detailText)
+            Button("Try Again") {
+                Task { await retry() }
+            }
+            .font(.subheadline)
+        }
+        .padding(.vertical, Spacing.xSmall)
+    }
+}
+
 /// Daily closes, newest first. Days are formatted in UTC so they're correct in every time zone;
 /// formatting to a `String` first avoids `Text(_:format:)` applying the environment's time zone.
 public struct DailyClosesSection: View {

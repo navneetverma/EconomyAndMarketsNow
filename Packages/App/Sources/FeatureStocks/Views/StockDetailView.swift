@@ -7,6 +7,7 @@
 
 import DesignSystem
 import MarketUI
+import MassiveShared
 import Shared
 import SwiftUI
 
@@ -15,13 +16,14 @@ struct StockDetailView: View {
     @State private var viewModel: StockDetailViewModel
     @Environment(\.apiKeyRevision) private var apiKeyRevision
 
-    init(equity: Equity, service: any StocksServiceProtocol) {
-        _viewModel = State(initialValue: StockDetailViewModel(equity: equity, service: service))
+    /// - Parameter knownQuote: The quote the watchlist already shows, reused or used as a fallback.
+    init(equity: Equity, service: any StocksServiceProtocol, knownQuote: StockQuote? = nil) {
+        _viewModel = State(initialValue: StockDetailViewModel(equity: equity, service: service, knownQuote: knownQuote))
     }
 
     var body: some View {
         LoadStateView(viewModel.state, retry: { await viewModel.load() }) { detail in
-            StockDetailList(equity: viewModel.equity, detail: detail)
+            StockDetailList(equity: viewModel.equity, detail: detail, retry: { await viewModel.load() })
                 .refreshable { await viewModel.load() }
         }
         .navigationTitle(viewModel.equity.ticker)
@@ -32,6 +34,7 @@ struct StockDetailView: View {
 private struct StockDetailList: View {
     let equity: Equity
     let detail: StockDetail
+    let retry: () async -> Void
 
     var body: some View {
         List {
@@ -42,7 +45,9 @@ private struct StockDetailList: View {
                     changePercent: detail.quote.changePercent,
                     note: detail.quote.isPreviousClose ? "At last market close" : nil
                 )
-                if detail.bars.count > 1 {
+                if let historyError = detail.historyError {
+                    PriceHistoryUnavailableView(message: historyError, retry: retry)
+                } else if detail.bars.count > 1 {
                     TrendLineChart(
                         points: detail.bars.closingPricePoints,
                         xAxisStride: .weekOfYear,
@@ -71,7 +76,9 @@ private struct StockDetailList: View {
                 }
             }
 
-            DailyClosesSection(bars: detail.bars)
+            if detail.historyError == nil {
+                DailyClosesSection(bars: detail.bars)
+            }
         }
     }
 }
@@ -79,5 +86,14 @@ private struct StockDetailList: View {
 #Preview("Detail") {
     NavigationStack {
         StockDetailView(equity: Watchlist.default[0], service: MockStocksService())
+    }
+}
+
+#Preview("History Unavailable") {
+    NavigationStack {
+        StockDetailView(
+            equity: Watchlist.default[0],
+            service: MockStocksService(barsResult: .failure(NetworkError.rateLimited))
+        )
     }
 }

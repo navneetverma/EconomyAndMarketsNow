@@ -26,7 +26,7 @@ public struct StocksRootView: View {
             .navigationTitle("Stocks")
             .searchable(text: $viewModel.searchText, prompt: "Symbol or company")
             .navigationDestination(for: Equity.self) { equity in
-                StockDetailView(equity: equity, service: service)
+                StockDetailView(equity: equity, service: service, knownQuote: viewModel.quote(for: equity))
             }
             .task(id: apiKeyRevision) { await viewModel.loadIfNeeded() }
     }

@@ -43,13 +43,6 @@ public struct CachingHTTPClient: HTTPClient {
     /// must surface — Stocks and Crypto rely on 403 to switch to free-plan endpoints — and so must
     /// decoding errors and cancellation.
     static func isTemporary(_ error: any Error) -> Bool {
-        switch error {
-        case NetworkError.rateLimited, NetworkError.transport, NetworkError.invalidResponse:
-            true
-        case NetworkError.http(let statusCode):
-            statusCode >= 500
-        default:
-            false
-        }
+        (error as? NetworkError)?.isTemporary ?? false
     }
 }

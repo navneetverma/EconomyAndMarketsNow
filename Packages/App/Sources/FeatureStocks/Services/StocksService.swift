@@ -25,6 +25,7 @@ nonisolated public protocol StocksServiceProtocol: Sendable {
 nonisolated public struct LiveStocksService: StocksServiceProtocol {
     private let client: any HTTPClient
     private let now: @Sendable () -> Date
+    private let snapshots = SnapshotAvailability()
 
     public init(client: any HTTPClient, now: @escaping @Sendable () -> Date = { Date() }) {
         self.client = client
@@ -37,12 +38,17 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
 
     public func quotes(for tickers: [String]) async throws -> [String: StockQuote] {
         guard !tickers.isEmpty else { return [:] }
-        do {
-            let response = try await client.send(StocksAPI.snapshots(tickers: tickers))
-            let quotes = response.tickers.compactMap(Self.quote(from:))
-            return Dictionary(quotes.map { ($0.ticker, $0) }, uniquingKeysWith: { first, _ in first })
-        } catch NetworkError.forbidden {
-            // Snapshots need a paid plan; fall through to end-of-day data, which every plan includes.
+        if snapshots.isAvailable {
+            do {
+                let response = try await client.send(StocksAPI.snapshots(tickers: tickers))
+                let quotes = response.tickers.compactMap(Self.quote(from:))
+                return Dictionary(quotes.map { ($0.ticker, $0) }, uniquingKeysWith: { first, _ in first })
+            } catch NetworkError.forbidden {
+                // Snapshots need a paid plan; use end-of-day data, which every plan includes.
+                snapshots.markUnavailable()
+            } catch let error as NetworkError where error.isTemporary {
+                // Rate limited or offline with no saved snapshot: saved end-of-day data may still exist.
+            }
         }
         return try await endOfDayQuotes(for: tickers)
     }
@@ -52,8 +58,16 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
     private func endOfDayQuotes(for tickers: [String]) async throws -> [String: StockQuote] {
         let wanted = Set(tickers)
         var sessions: [[String: AggregateBarResponse]] = []
+        var lastTemporaryError: NetworkError?
         for day in TradingCalendar.recentSessionDays(before: now(), count: Self.maxSessionLookback) {
-            let bars = try await client.send(StocksAPI.groupedDaily(date: day)).results
+            let bars: [AggregateBarResponse]
+            do {
+                bars = try await client.send(StocksAPI.groupedDaily(date: day)).results
+            } catch let error as NetworkError where error.isTemporary {
+                // Couldn't fetch this day and nothing was saved for it; an older saved day may do.
+                lastTemporaryError = error
+                continue
+            }
             // Empty on market holidays.
             guard !bars.isEmpty else { continue }
             let matching = bars.compactMap { bar in
@@ -62,7 +76,10 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
             sessions.append(Dictionary(matching, uniquingKeysWith: { first, _ in first }))
             if sessions.count == 2 { break }
         }
-        guard let latest = sessions.first else { return [:] }
+        guard let latest = sessions.first else {
+            if let lastTemporaryError { throw lastTemporaryError }
+            return [:]
+        }
         let previous = sessions.dropFirst().first ?? [:]
 
         return latest.reduce(into: [:]) { quotes, entry in
@@ -83,11 +100,16 @@ nonisolated public struct LiveStocksService: StocksServiceProtocol {
     }
 
     public func quote(for ticker: String) async throws -> StockQuote {
-        do {
-            let response = try await client.send(StocksAPI.snapshot(ticker: ticker))
-            if let quote = Self.quote(from: response.ticker) { return quote }
-        } catch NetworkError.forbidden {
-            // Snapshots need a paid plan; fall through to the previous close, which every plan includes.
+        if snapshots.isAvailable {
+            do {
+                let response = try await client.send(StocksAPI.snapshot(ticker: ticker))
+                if let quote = Self.quote(from: response.ticker) { return quote }
+            } catch NetworkError.forbidden {
+                // Snapshots need a paid plan; use the previous close, which every plan includes.
+                snapshots.markUnavailable()
+            } catch let error as NetworkError where error.isTemporary {
+                // Rate limited or offline with no saved snapshot: saved daily bars may still exist.
+            }
         }
         return try await previousCloseQuote(for: ticker)
     }

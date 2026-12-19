@@ -48,6 +48,14 @@ nonisolated public struct StockQuote: Equatable, Sendable {
 /// Everything the Stocks screen shows for a ticker.
 nonisolated public struct StockDetail: Equatable, Sendable {
     public let quote: StockQuote
-    /// Daily bars, newest first.
+    /// Daily bars, newest first. Empty when the history couldn't load.
     public let bars: [PriceBar]
+    /// Why the history couldn't load, shown in place of the chart; `nil` when it loaded.
+    public let historyError: String?
+
+    public init(quote: StockQuote, bars: [PriceBar], historyError: String? = nil) {
+        self.quote = quote
+        self.bars = bars
+        self.historyError = historyError
+    }
 }

@@ -22,6 +22,24 @@ public enum LoadFailure: Equatable, Sendable {
             self = .message(error.localizedDescription)
         }
     }
+
+    /// A user-facing description of the failure.
+    public var message: String {
+        switch self {
+        case .missingAPIKey: NetworkError.missingAPIKey.localizedDescription
+        case .message(let message): message
+        }
+    }
+}
+
+/// Runs `operation` and captures its outcome, so several loads can run concurrently
+/// and each failure can be handled on its own.
+public func capturingResult<Value>(_ operation: () async throws -> Value) async -> Result<Value, any Error> {
+    do {
+        return .success(try await operation())
+    } catch {
+        return .failure(error)
+    }
 }
 
 /// The lifecycle of asynchronously loaded content shared by all feature ViewModels.

@@ -111,6 +111,24 @@ struct EndpointTests {
         #expect(url.absoluteString == "https://api.massive.com/v2/aggs/ticker/AAPL/range/1/day/2020-01-02/2020-01-03?adjusted=true&sort=asc")
     }
 
+    @Test func dailyBarsCacheKeyIgnoresDatesButKeepsRangeLength() {
+        let day: TimeInterval = 86_400
+        let monday = Date(timeIntervalSince1970: 1_765_756_800)
+        let tuesday = monday.addingTimeInterval(day)
+        // Same 10-day request made on consecutive days shares a saved entry…
+        let first = StocksAPI.dailyBars(ticker: "AAPL", from: monday.addingTimeInterval(-10 * day), to: monday)
+        let second = StocksAPI.dailyBars(ticker: "AAPL", from: tuesday.addingTimeInterval(-10 * day), to: tuesday)
+        #expect(first.cacheKey == second.cacheKey)
+        #expect(first.path != second.path)
+        // …but a 30-day chart request and other tickers stay separate.
+        let chart = StocksAPI.dailyBars(ticker: "AAPL", from: tuesday.addingTimeInterval(-30 * day), to: tuesday)
+        let other = StocksAPI.dailyBars(ticker: "MSFT", from: tuesday.addingTimeInterval(-10 * day), to: tuesday)
+        #expect(Set([first.cacheKey, chart.cacheKey, other.cacheKey]).count == 3)
+        // Crypto and stock bars for different tickers never collide.
+        let crypto = CryptoAPI.dailyBars(ticker: "X:BTCUSD", from: monday.addingTimeInterval(-10 * day), to: monday)
+        #expect(crypto.cacheKey != first.cacheKey)
+    }
+
     @Test func treasuryYieldsURL() throws {
         let url = try #require(EconomyAPI.treasuryYields(limit: 5).url(relativeTo: base))
         #expect(url.absoluteString == "https://api.massive.com/fed/v1/treasury-yields?sort=date.desc&limit=5")

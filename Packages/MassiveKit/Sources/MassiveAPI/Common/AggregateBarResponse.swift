@@ -7,6 +7,16 @@
 
 import Foundation
 
+/// Cache key for a daily-bars request that ends "today". It keeps the ticker and the length of
+/// the range but drops the dates, which change every day; otherwise saved bars could never be
+/// found again after midnight. Different lengths (e.g. a 10-day quote and a 30-day chart) stay separate.
+enum DailyBarsCacheKey {
+    static func make(ticker: String, from: Date, to: Date, adjusted: Bool) -> String {
+        let days = Int((to.timeIntervalSince(from) / 86_400).rounded())
+        return "GET /v2/aggs/ticker/\(ticker)/range/1/day?adjusted=\(adjusted)&days=\(days)&sort=asc"
+    }
+}
+
 /// An OHLC aggregate bar, shared by the stocks and forex aggregate endpoints.
 public struct AggregateBarResponse: Decodable, Sendable, Equatable {
     /// Ticker symbol, present on `/prev` responses (e.g. `"C:EURUSD"`).

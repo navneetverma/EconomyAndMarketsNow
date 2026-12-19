@@ -28,6 +28,7 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
 
     private let client: any HTTPClient
     private let now: @Sendable () -> Date
+    private let snapshots = SnapshotAvailability()
 
     public init(client: any HTTPClient, now: @escaping @Sendable () -> Date = { Date() }) {
         self.client = client
@@ -36,22 +37,32 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
 
     public func quotes(for tickers: [String]) async throws -> [String: CryptoQuote] {
         guard !tickers.isEmpty else { return [:] }
-        do {
-            let response = try await client.send(CryptoAPI.snapshots(tickers: tickers))
-            let quotes = response.tickers.compactMap(Self.quote(from:))
-            return Dictionary(quotes.map { ($0.ticker, $0) }, uniquingKeysWith: { first, _ in first })
-        } catch NetworkError.forbidden {
-            // Snapshots need a Currencies Starter plan; fall through to end-of-day data.
+        if snapshots.isAvailable {
+            do {
+                let response = try await client.send(CryptoAPI.snapshots(tickers: tickers))
+                let quotes = response.tickers.compactMap(Self.quote(from:))
+                return Dictionary(quotes.map { ($0.ticker, $0) }, uniquingKeysWith: { first, _ in first })
+            } catch NetworkError.forbidden {
+                // Snapshots need a Currencies Starter plan; use end-of-day data.
+                snapshots.markUnavailable()
+            } catch let error as NetworkError where error.isTemporary {
+                // Rate limited or offline with no saved snapshot: saved end-of-day data may still exist.
+            }
         }
         return try await endOfDayQuotes(for: tickers)
     }
 
     public func quote(for ticker: String) async throws -> CryptoQuote {
-        do {
-            let response = try await client.send(CryptoAPI.snapshot(ticker: ticker))
-            if let quote = Self.quote(from: response.ticker) { return quote }
-        } catch NetworkError.forbidden {
-            // Fall through to daily bars, which every Currencies plan includes.
+        if snapshots.isAvailable {
+            do {
+                let response = try await client.send(CryptoAPI.snapshot(ticker: ticker))
+                if let quote = Self.quote(from: response.ticker) { return quote }
+            } catch NetworkError.forbidden {
+                // Use daily bars, which every Currencies plan includes.
+                snapshots.markUnavailable()
+            } catch let error as NetworkError where error.isTemporary {
+                // Rate limited or offline with no saved snapshot: saved daily bars may still exist.
+            }
         }
         return try await endOfDayQuote(for: ticker)
     }
@@ -84,8 +95,16 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
     private func endOfDayQuotes(for tickers: [String]) async throws -> [String: CryptoQuote] {
         let wanted = Set(tickers)
         var days: [[String: AggregateBarResponse]] = []
+        var lastTemporaryError: NetworkError?
         for day in Self.recentDays(before: now(), count: Self.maxDayLookback) {
-            let bars = try await client.send(CryptoAPI.groupedDaily(date: day)).results
+            let bars: [AggregateBarResponse]
+            do {
+                bars = try await client.send(CryptoAPI.groupedDaily(date: day)).results
+            } catch let error as NetworkError where error.isTemporary {
+                // Couldn't fetch this day and nothing was saved for it; an older saved day may do.
+                lastTemporaryError = error
+                continue
+            }
             // Empty if the day's summary hasn't been published yet.
             guard !bars.isEmpty else { continue }
             let matching = bars.compactMap { bar in
@@ -94,7 +113,10 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
             days.append(Dictionary(matching, uniquingKeysWith: { first, _ in first }))
             if days.count == 2 { break }
         }
-        guard let latest = days.first else { return [:] }
+        guard let latest = days.first else {
+            if let lastTemporaryError { throw lastTemporaryError }
+            return [:]
+        }
         let previous = days.dropFirst().first ?? [:]
 
         return latest.reduce(into: [:]) { quotes, entry in

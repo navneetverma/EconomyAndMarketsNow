@@ -44,13 +44,15 @@ public enum StocksAPI {
     }
 
     /// `GET /v2/aggs/ticker/{ticker}/range/1/day/{from}/{to}` — daily bars, oldest first.
+    /// Saved under a key without the dates, so yesterday's bars are still found today if the request fails.
     public static func dailyBars(ticker: String, from: Date, to: Date, adjusted: Bool = true) -> Endpoint<MassiveListResponse<AggregateBarResponse>> {
         Endpoint(
             path: "/v2/aggs/ticker/\(ticker)/range/1/day/\(DateUtils.dayString(from: from))/\(DateUtils.dayString(from: to))",
             queryItems: [
                 URLQueryItem(name: "adjusted", value: String(adjusted)),
                 URLQueryItem(name: "sort", value: "asc")
-            ]
+            ],
+            cacheKey: DailyBarsCacheKey.make(ticker: ticker, from: from, to: to, adjusted: adjusted)
         )
     }
 }

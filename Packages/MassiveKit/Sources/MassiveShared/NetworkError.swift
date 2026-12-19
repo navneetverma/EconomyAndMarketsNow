@@ -27,6 +27,21 @@ public enum NetworkError: Error, Sendable, Equatable {
     case invalidResponse
 }
 
+extension NetworkError {
+    /// `true` for failures that may succeed later (rate limited, offline, server errors), where
+    /// saved data is a reasonable substitute. Credential, plan and decoding errors are not temporary.
+    public var isTemporary: Bool {
+        switch self {
+        case .rateLimited, .transport, .invalidResponse:
+            true
+        case .http(let statusCode):
+            statusCode >= 500
+        case .missingAPIKey, .unauthorized, .forbidden, .decoding:
+            false
+        }
+    }
+}
+
 extension NetworkError: LocalizedError {
     public var errorDescription: String? {
         switch self {
