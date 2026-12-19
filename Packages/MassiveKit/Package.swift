@@ -2,6 +2,8 @@
 
 import PackageDescription
 
+/// Everything the app needs to talk to the Massive REST API: the HTTP client, the offline
+/// response cache, API key storage, endpoint definitions, response models and date helpers.
 let package = Package(
     name: "MassiveKit",
     platforms: [
@@ -10,50 +12,13 @@ let package = Package(
         .visionOS("27.0")
     ],
     products: [
-        .library(name: "MassiveShared", targets: ["MassiveShared"]),
-        .library(name: "MassiveAuth", targets: ["MassiveAuth"]),
-        .library(name: "MassiveClient", targets: ["MassiveClient"]),
-        .library(name: "MassiveAPI", targets: ["MassiveAPI"])
-    ],
-    dependencies: [
-        .package(path: "../Bedrock")
+        .library(name: "MassiveKit", targets: ["MassiveKit"])
     ],
     targets: [
-        .target(name: "MassiveShared"),
-        .target(
-            name: "MassiveAuth",
-            dependencies: [
-                "MassiveShared",
-                .product(name: "KeychainStorage", package: "Bedrock")
-            ]
-        ),
-        .target(
-            name: "MassiveClient",
-            dependencies: [
-                "MassiveShared",
-                "MassiveAuth",
-                .product(name: "ResponseCache", package: "Bedrock")
-            ]
-        ),
-        .target(
-            name: "MassiveAPI",
-            dependencies: [
-                "MassiveShared",
-                .product(name: "Utils", package: "Bedrock")
-            ]
-        ),
+        .target(name: "MassiveKit"),
         .testTarget(
-            name: "MassiveClientTests",
-            dependencies: [
-                "MassiveClient",
-                "MassiveAuth",
-                "MassiveShared",
-                .product(name: "ResponseCache", package: "Bedrock")
-            ]
-        ),
-        .testTarget(
-            name: "MassiveAPITests",
-            dependencies: ["MassiveAPI", "MassiveShared"],
+            name: "MassiveKitTests",
+            dependencies: ["MassiveKit"],
             resources: [.copy("Fixtures")]
         )
     ]

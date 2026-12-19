@@ -7,6 +7,9 @@ let uiSettings: [SwiftSetting] = [
     .defaultIsolation(MainActor.self)
 ]
 
+/// The networking layer: client, offline cache, API key storage, endpoints and response models.
+let massiveKit: Target.Dependency = .product(name: "MassiveKit", package: "MassiveKit")
+
 let package = Package(
     name: "App",
     platforms: [
@@ -20,7 +23,6 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../MassiveKit"),
-        .package(path: "../Bedrock"),
         .package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "0.65.1")
     ],
     targets: [
@@ -34,9 +36,7 @@ let package = Package(
                 "FeatureEconomy",
                 "FeatureCurrency",
                 "FeatureSettings",
-                .product(name: "MassiveClient", package: "MassiveKit"),
-                .product(name: "MassiveAuth", package: "MassiveKit"),
-                .product(name: "ResponseCache", package: "Bedrock")
+                massiveKit
             ],
             resources: [.process("Resources")],
             swiftSettings: uiSettings,
@@ -44,10 +44,7 @@ let package = Package(
         ),
         .target(
             name: "Shared",
-            dependencies: [
-                "DesignSystem",
-                .product(name: "MassiveShared", package: "MassiveKit")
-            ],
+            dependencies: ["DesignSystem", massiveKit],
             swiftSettings: uiSettings
         ),
         .target(name: "DesignSystem", swiftSettings: uiSettings),
@@ -78,12 +75,7 @@ let package = Package(
         ),
         .target(
             name: "FeatureSettings",
-            dependencies: [
-                "Shared",
-                "DesignSystem",
-                .product(name: "MassiveAuth", package: "MassiveKit"),
-                .product(name: "ResponseCache", package: "Bedrock")
-            ],
+            dependencies: featureDependencies,
             swiftSettings: uiSettings
         ),
         .testTarget(
@@ -96,26 +88,14 @@ let package = Package(
                 "FeatureCurrency",
                 "FeatureSettings",
                 "Shared",
-                .product(name: "MassiveAPI", package: "MassiveKit"),
-                .product(name: "MassiveClient", package: "MassiveKit"),
-                .product(name: "MassiveShared", package: "MassiveKit"),
-                .product(name: "MassiveAuth", package: "MassiveKit"),
-                .product(name: "Utils", package: "Bedrock"),
-                .product(name: "ResponseCache", package: "Bedrock")
+                massiveKit
             ],
             swiftSettings: uiSettings
         )
     ]
 )
 
-/// Feature modules may only see shared UI and the network/domain layer — never each other.
+/// Feature modules may only see shared UI and the network layer — never each other.
 var featureDependencies: [Target.Dependency] {
-    [
-        "Shared",
-        "DesignSystem",
-        .product(name: "MassiveAPI", package: "MassiveKit"),
-        .product(name: "MassiveClient", package: "MassiveKit"),
-        .product(name: "MassiveShared", package: "MassiveKit"),
-        .product(name: "Utils", package: "Bedrock")
-    ]
+    ["Shared", "DesignSystem", massiveKit]
 }
