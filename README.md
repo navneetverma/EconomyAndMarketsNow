@@ -2,6 +2,11 @@
 
 A SwiftUI app for iOS, macOS and visionOS that shows U.S. stock prices, crypto prices, economic indicators and currency rates, using the [Massive](https://massive.com) REST API.
 
+
+
+https://github.com/user-attachments/assets/afaa2043-abbe-45e7-8d1c-bfeecbcbed0a
+
+
 ## Architecture
 
 ```
