@@ -17,6 +17,9 @@ import MassiveKit
 public struct AppDependencies {
     /// Saved responses older than this are deleted at launch.
     static let cacheRetention: TimeInterval = 30 * 24 * 60 * 60
+    /// Responses newer than this are reused instead of requested again, so revisiting a page
+    /// doesn't run into the API's per-minute request limit.
+    static let responseMaxAge: TimeInterval = 5 * 60
 
     public let keyStore: any APIKeyStoring
     public let responseCache: any ResponseCaching
@@ -47,7 +50,11 @@ public struct AppDependencies {
     ) -> AppDependencies {
         let keyStore = KeychainAPIKeyProvider(service: keychainService)
         let cache = FileResponseCache()
-        let client = CachingHTTPClient(loader: MassiveHTTPClient(apiKeyProvider: keyStore), cache: cache)
+        let client = CachingHTTPClient(
+            loader: MassiveHTTPClient(apiKeyProvider: keyStore),
+            cache: cache,
+            maxAge: responseMaxAge
+        )
         return AppDependencies(
             keyStore: keyStore,
             responseCache: cache,
