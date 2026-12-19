@@ -15,14 +15,13 @@ struct CryptoDetailView: View {
     @State private var viewModel: CryptoDetailViewModel
     @Environment(\.apiKeyRevision) private var apiKeyRevision
 
-    /// - Parameter knownQuote: The quote the watchlist already shows, reused or used as a fallback.
-    init(asset: CryptoAsset, service: any CryptoServiceProtocol, knownQuote: CryptoQuote? = nil) {
-        _viewModel = State(initialValue: CryptoDetailViewModel(asset: asset, service: service, knownQuote: knownQuote))
+    init(asset: CryptoAsset, service: any CryptoServiceProtocol) {
+        _viewModel = State(initialValue: CryptoDetailViewModel(asset: asset, service: service))
     }
 
     var body: some View {
         LoadStateView(viewModel.state, retry: { await viewModel.load() }) { detail in
-            CryptoDetailList(asset: viewModel.asset, detail: detail, retry: { await viewModel.load() })
+            CryptoDetailList(asset: viewModel.asset, detail: detail)
                 .refreshable { await viewModel.load() }
         }
         .navigationTitle(viewModel.asset.symbol)
@@ -33,7 +32,6 @@ struct CryptoDetailView: View {
 private struct CryptoDetailList: View {
     let asset: CryptoAsset
     let detail: CryptoDetail
-    let retry: () async -> Void
 
     private func price(_ value: Double) -> String {
         value.priceFormatted(fractionDigits: priceFractionDigits(for: value))
@@ -48,9 +46,7 @@ private struct CryptoDetailList: View {
                     changePercent: detail.quote.changePercent,
                     note: detail.quote.isEndOfDay ? "At last daily close (UTC)" : nil
                 )
-                if let historyError = detail.historyError {
-                    PriceHistoryUnavailableView(message: historyError, retry: retry)
-                } else if detail.bars.count > 1 {
+                if detail.bars.count > 1 {
                     TrendLineChart(
                         points: detail.bars.closingPricePoints,
                         xAxisStride: .weekOfYear,
@@ -81,9 +77,7 @@ private struct CryptoDetailList: View {
                 Text(detail.quote.isEndOfDay ? "Last Day (UTC)" : "Today (UTC)")
             }
 
-            if detail.historyError == nil {
-                DailyClosesSection(bars: detail.bars)
-            }
+            DailyClosesSection(bars: detail.bars)
         }
     }
 }

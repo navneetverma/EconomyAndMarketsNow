@@ -26,7 +26,7 @@ public struct CryptoRootView: View {
             .navigationTitle("Crypto")
             .searchable(text: $viewModel.searchText, prompt: "Symbol or name")
             .navigationDestination(for: CryptoAsset.self) { asset in
-                CryptoDetailView(asset: asset, service: service, knownQuote: viewModel.quote(for: asset))
+                CryptoDetailView(asset: asset, service: service)
             }
             .task(id: apiKeyRevision) { await viewModel.loadIfNeeded() }
     }

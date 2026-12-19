@@ -10,7 +10,7 @@ import FeatureCurrency
 import FeatureEconomy
 import FeatureSettings
 import FeatureStocks
-import MassiveAuth
+import MassiveKit
 import Shared
 import SwiftUI
 

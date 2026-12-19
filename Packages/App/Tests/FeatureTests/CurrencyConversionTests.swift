@@ -8,9 +8,7 @@
 import Foundation
 import Testing
 @testable import FeatureCurrency
-import MassiveClient
-import MassiveShared
-import ResponseCache
+import MassiveKit
 
 nonisolated private func conversionBody(from: String, to: String, rate: Double) -> Data {
     Data(#"{"from":"\#(from)","to":"\#(to)","initialAmount":1,"converted":\#(rate),"status":"success","last":{"ask":\#(rate),"bid":\#(rate),"timestamp":1765929600000}}"#.utf8)
@@ -64,7 +62,7 @@ struct CurrencyConversionTests {
     @Test func savedRateConvertsNewAmountWhenOffline() async throws {
         let loader = QueueLoader([
             .success(conversionBody(from: "USD", to: "JPY", rate: 154.3)),
-            .failure(.rateLimited)
+            .failure(.transport("offline"))
         ])
         let service = LiveCurrencyService(client: CachingHTTPClient(loader: loader, cache: InMemoryResponseCache()))
         _ = try await service.convert(amount: 1, from: "USD", to: "JPY")

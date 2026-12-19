@@ -1,13 +1,13 @@
 //
 //  KeychainStorageTests.swift
-//  KeychainStorageTests
+//  MassiveKitTests
 //
 //  Created by Navneet Verma on 12/1/26.
 //
 
 import Foundation
 import Testing
-@testable import KeychainStorage
+@testable import MassiveKit
 
 struct KeychainStorageTests {
     @Test func keychainErrorEquality() {

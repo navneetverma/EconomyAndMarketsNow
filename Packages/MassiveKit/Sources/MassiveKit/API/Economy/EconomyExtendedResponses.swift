@@ -1,6 +1,6 @@
 //
 //  EconomyExtendedResponses.swift
-//  MassiveAPI
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/10/26.
 //

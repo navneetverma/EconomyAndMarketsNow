@@ -7,7 +7,7 @@
 
 import Testing
 @testable import FeatureSettings
-import MassiveAuth
+import MassiveKit
 
 @MainActor
 struct SettingsViewModelTests {

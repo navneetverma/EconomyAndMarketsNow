@@ -1,12 +1,11 @@
 //
 //  EconomyAPI.swift
-//  MassiveAPI
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/4/26.
 //
 
 import Foundation
-import MassiveShared
 
 /// REST endpoints for Federal Reserve economic data.
 public enum EconomyAPI {

@@ -6,9 +6,7 @@
 //
 
 import Foundation
-import MassiveAPI
-import MassiveClient
-import Utils
+import MassiveKit
 
 /// The Economic Data feature's view of the network layer. Every method returns newest first.
 nonisolated public protocol EconomyServiceProtocol: Sendable {

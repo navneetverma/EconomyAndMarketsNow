@@ -1,12 +1,11 @@
 //
 //  ForexAPI.swift
-//  MassiveAPI
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/4/26.
 //
 
 import Foundation
-import MassiveShared
 
 /// REST endpoints for currencies.
 public enum ForexAPI {

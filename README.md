@@ -22,21 +22,21 @@ A SwiftUI app for iOS, macOS and visionOS that shows U.S. stock prices, crypto p
                                                   ▼   ViewModels → service protocols → HTTPClient
 ┌─ MassiveKit  ·  Network layer ───────────────────────────────────────────────────────────────────┐
 │ ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐  │
-│ │    MassiveClient    │ │     MassiveAuth     │ │      MassiveAPI     │ │    MassiveShared    │  │
+│ │       Client        │ │        Cache        │ │        Auth         │ │         API         │  │
 │ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘  │
-│ URLSession + caching     API key (Keychain)      endpoints + responses   Endpoint, errors        │
+│ URLSession + caching    file cache (Caches/)    API key (Keychain)      endpoints + responses    │
+│ Core: Endpoint, NetworkError  ·  Utils: date helpers                                             │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
                                                   │
-                                                  ▼   HTTPS requests  ·  saved responses  ·  stored key
-┌────────────────────────────┐ ┌─ Bedrock  ·  Utilities ───────────────────────────────────────────┐
-│                            │ │ ┌─────────────────┐ ┌───────────────────────────┐ ┌───────────┐   │
-│      Massive REST API      │ │ │ KeychainStorage │ │ ResponseCache (SwiftData) │ │   Utils   │   │
-│      api.massive.com       │ │ └─────────────────┘ └───────────────────────────┘ └───────────┘   │
-│     (external service)     │ │                                                                   │
-└────────────────────────────┘ └───────────────────────────────────────────────────────────────────┘
+                                                  ▼   HTTPS requests
+                                   ┌────────────────────────────┐
+                                   │      Massive REST API      │
+                                   │      api.massive.com       │
+                                   │     (external service)     │
+                                   └────────────────────────────┘
 ```
 
-The app is split into three local Swift packages, each made of several modules. The Xcode app target is a thin shell that only launches `Main`.
+The app is split into two local Swift packages. `App` holds the UI modules; `MassiveKit` is a single module, organized in folders, that handles everything network-related. The Xcode app target is a thin shell that only launches `Main`.
 
 | Layer | Module | Role |
 |---|---|---|
@@ -45,11 +45,11 @@ The app is split into three local Swift packages, each made of several modules. 
 | | `MarketUI` | Watchlist row, quote header and daily closes shared by Stocks and Crypto |
 | | `Shared` | Load state, shared views, formatting |
 | | `DesignSystem` | Colors, spacing and reusable components (`ChangePill`, `StatRow`, `TrendLineChart`…) |
-| **MassiveKit** | `MassiveClient` | `URLSession` client, plus `CachingHTTPClient` (network first, falls back to the last saved response) |
-| | `MassiveAPI` | REST endpoint definitions and response models |
-| | `MassiveAuth` | API key provider backed by the Keychain |
-| | `MassiveShared` | `Endpoint`, `NetworkError` |
-| **Bedrock** | `KeychainStorage` · `ResponseCache` · `Utils` | App-independent building blocks: Keychain wrapper, SwiftData response store, date helpers |
+| **MassiveKit** | `MassiveKit` | `Client/`: `URLSession` client, plus `CachingHTTPClient` (network first, falls back to the last saved response when offline) |
+| | | `Cache/`: `FileResponseCache`, one JSON file per response in the app's Caches folder |
+| | | `Auth/`: API key provider backed by the Keychain |
+| | | `API/`: REST endpoint definitions and response models |
+| | | `Core/` and `Utils/`: `Endpoint`, `NetworkError`, date helpers |
 
 **Key ideas**
 - **One-way dependencies.** Each layer only uses the one below it. Features never import each other, and lower layers know nothing about the ones above.
@@ -108,8 +108,8 @@ Five Federal Reserve datasets, each with a list of recent observations and a det
 - Your Massive API key, stored in the Keychain.
 - A button to clear saved data.
 
-### Offline and rate-limit friendly
-Every successful API response is saved on the device with SwiftData. Each load tries the network first; if it fails because you're offline or over the API limit, the app shows the last saved data instead.
+### Works offline
+Every successful API response is saved on the device as a file in the app's Caches folder. Each load tries the network first; if you're offline, the app shows the last saved data instead. Other failures, such as going over the API's rate limit, are shown as errors.
 
 ## Requirements
 - Xcode 26 or later

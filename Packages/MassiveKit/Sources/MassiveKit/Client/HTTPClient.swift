@@ -1,12 +1,11 @@
 //
 //  HTTPClient.swift
-//  MassiveClient
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/3/26.
 //
 
 import Foundation
-import MassiveShared
 
 /// The abstraction feature services depend on to talk to the Massive REST API.
 public protocol HTTPClient: Sendable {

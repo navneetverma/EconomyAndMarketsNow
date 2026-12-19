@@ -6,10 +6,7 @@
 //
 
 import Foundation
-import MassiveAPI
-import MassiveClient
-import MassiveShared
-import Utils
+import MassiveKit
 
 /// The Currency feature's view of the network layer.
 nonisolated public protocol CurrencyServiceProtocol: Sendable {
@@ -26,8 +23,7 @@ nonisolated public struct LiveCurrencyService: CurrencyServiceProtocol {
     }
 
     /// Fetches the rate for one unit and applies it locally, so every amount for a pair shares
-    /// one cached response: changing the amount needs no new request, and when offline or over
-    /// the API limit the last saved rate still converts any amount.
+    /// one cached response: when offline, the last saved rate still converts any amount.
     public func convert(amount: Double, from: String, to: String) async throws -> CurrencyConversion {
         let dto = try await client.send(ForexAPI.conversion(from: from, to: to, amount: 1, precision: Self.ratePrecision))
         guard dto.initialAmount > 0 else { throw NetworkError.invalidResponse }

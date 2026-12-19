@@ -9,8 +9,7 @@ import Foundation
 import Testing
 @testable import FeatureCrypto
 import MarketUI
-import MassiveShared
-import Utils
+import MassiveKit
 
 private func utcDate(_ year: Int, _ month: Int, _ day: Int, hour: Int = 0) -> Date {
     var calendar = Calendar(identifier: .gregorian)
@@ -90,9 +89,9 @@ struct CryptoServiceTests {
         #expect(quote.isEndOfDay)
     }
 
-    @Test func rateLimitedSnapshotFallsBackToEndOfDayData() async throws {
+    @Test func offlineSnapshotFallsBackToEndOfDayData() async throws {
         let client = StubHTTPClient([
-            snapshotsPath: .failure(.rateLimited),
+            snapshotsPath: .failure(.transport("offline")),
             groupedPath + "2025-12-12": grouped([("X:BTCUSD", 110)]),
             groupedPath + "2025-12-11": grouped([("X:BTCUSD", 100)])
         ])
@@ -101,9 +100,16 @@ struct CryptoServiceTests {
         #expect(quotes["X:BTCUSD"]?.isEndOfDay == true)
     }
 
-    @Test func detailQuoteFallsBackWhenSnapshotRateLimited() async throws {
+    @Test func rateLimitedSnapshotIsReported() async {
+        let client = StubHTTPClient([snapshotsPath: .failure(.rateLimited)])
+        await #expect(throws: NetworkError.rateLimited) {
+            try await LiveCryptoService(client: client, now: { now }).quotes(for: ["X:BTCUSD"])
+        }
+    }
+
+    @Test func offlineDetailQuoteFallsBackToDailyBars() async throws {
         let client = StubHTTPClient([
-            "/v2/snapshot/locale/global/markets/crypto/tickers/X:BTCUSD": .failure(.rateLimited),
+            "/v2/snapshot/locale/global/markets/crypto/tickers/X:BTCUSD": .failure(.transport("offline")),
             "/v2/aggs/ticker/X:BTCUSD/range/1/day/2025-12-06/2025-12-13": .success(Data(#"""
             {"status":"OK","results":[
               {"o":98,"h":101,"l":97,"c":100,"v":9,"t":1765411200000},
@@ -116,7 +122,7 @@ struct CryptoServiceTests {
         #expect(quote.isEndOfDay)
     }
 
-    @Test func unavailableNewestDayUsesOlderDays() async throws {
+    @Test func offlineNewestDayUsesOlderSavedDays() async throws {
         let client = StubHTTPClient([
             snapshotsPath: .failure(.forbidden),
             groupedPath + "2025-12-12": .failure(.transport("offline")),
@@ -179,39 +185,14 @@ struct CryptoViewModelTests {
         #expect(viewModel.state.value?.quote == .sample(for: asset.ticker))
         #expect(viewModel.state.value?.bars.first == CryptoQuote.sampleBars(for: asset.ticker).last)
     }
-}
 
-/// Quotes succeed with sample data; daily bars always fail with `barsError`.
-private struct HistoryFailingCryptoService: CryptoServiceProtocol {
-    let barsError: NetworkError
-
-    func quotes(for tickers: [String]) async throws -> [String: CryptoQuote] { [:] }
-    func quote(for ticker: String) async throws -> CryptoQuote { .sample(for: ticker) }
-    func dailyBars(for ticker: String, days: Int) async throws -> [PriceBar] { throw barsError }
-}
-
-@MainActor
-struct CryptoDetailViewModelTests {
-    @Test func historyFailureStillShowsQuote() async {
-        let asset = CryptoWatchlist.default[0]
-        let viewModel = CryptoDetailViewModel(asset: asset, service: HistoryFailingCryptoService(barsError: .rateLimited))
-        await viewModel.load()
-        #expect(viewModel.state.value?.quote == .sample(for: asset.ticker))
-        #expect(viewModel.state.value?.historyError == NetworkError.rateLimited.localizedDescription)
-    }
-
-    @Test func rateLimitedQuoteFallsBackToWatchlistQuote() async {
-        let asset = CryptoWatchlist.default[0]
-        let known = CryptoQuote.sample(for: asset.ticker)
+    @Test func rateLimitedDetailShowsError() async {
         let viewModel = CryptoDetailViewModel(
-            asset: asset,
-            service: MockCryptoService(error: NetworkError.rateLimited),
-            knownQuote: known
+            asset: CryptoWatchlist.default[0],
+            service: MockCryptoService(error: NetworkError.rateLimited)
         )
         await viewModel.load()
-        // Quote comes from the watchlist; the history failure is shown in place of the chart.
-        #expect(viewModel.state.value?.quote == known)
-        #expect(viewModel.state.value?.historyError != nil)
+        #expect(viewModel.state == .failed(.message(NetworkError.rateLimited.localizedDescription)))
     }
 }
 

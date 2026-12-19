@@ -1,6 +1,6 @@
 //
 //  AggregateBarResponse.swift
-//  MassiveAPI
+//  MassiveKit
 //
 //  Created by Navneet Verma on 12/3/26.
 //

@@ -1,15 +1,13 @@
 //
 //  MassiveHTTPClientTests.swift
-//  MassiveClientTests
+//  MassiveKitTests
 //
 //  Created by Navneet Verma on 12/3/26.
 //
 
 import Foundation
 import Testing
-import MassiveAuth
-@testable import MassiveClient
-import MassiveShared
+@testable import MassiveKit
 
 /// Intercepts requests made through a test `URLSession` and returns a canned response.
 final class StubURLProtocol: URLProtocol, @unchecked Sendable {

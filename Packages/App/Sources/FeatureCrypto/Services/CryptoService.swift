@@ -7,10 +7,7 @@
 
 import Foundation
 import MarketUI
-import MassiveAPI
-import MassiveClient
-import MassiveShared
-import Utils
+import MassiveKit
 
 /// The Crypto feature's view of the network layer.
 nonisolated public protocol CryptoServiceProtocol: Sendable {
@@ -45,8 +42,8 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
             } catch NetworkError.forbidden {
                 // Snapshots need a Currencies Starter plan; use end-of-day data.
                 snapshots.markUnavailable()
-            } catch let error as NetworkError where error.isTemporary {
-                // Rate limited or offline with no saved snapshot: saved end-of-day data may still exist.
+            } catch let error as NetworkError where error.isOffline {
+                // Offline with no saved snapshot: saved end-of-day data may still exist.
             }
         }
         return try await endOfDayQuotes(for: tickers)
@@ -60,8 +57,8 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
             } catch NetworkError.forbidden {
                 // Use daily bars, which every Currencies plan includes.
                 snapshots.markUnavailable()
-            } catch let error as NetworkError where error.isTemporary {
-                // Rate limited or offline with no saved snapshot: saved daily bars may still exist.
+            } catch let error as NetworkError where error.isOffline {
+                // Offline with no saved snapshot: saved daily bars may still exist.
             }
         }
         return try await endOfDayQuote(for: ticker)
@@ -95,14 +92,14 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
     private func endOfDayQuotes(for tickers: [String]) async throws -> [String: CryptoQuote] {
         let wanted = Set(tickers)
         var days: [[String: AggregateBarResponse]] = []
-        var lastTemporaryError: NetworkError?
+        var offlineError: NetworkError?
         for day in Self.recentDays(before: now(), count: Self.maxDayLookback) {
             let bars: [AggregateBarResponse]
             do {
                 bars = try await client.send(CryptoAPI.groupedDaily(date: day)).results
-            } catch let error as NetworkError where error.isTemporary {
-                // Couldn't fetch this day and nothing was saved for it; an older saved day may do.
-                lastTemporaryError = error
+            } catch let error as NetworkError where error.isOffline {
+                // Offline and nothing was saved for this day; an older saved day may do.
+                offlineError = error
                 continue
             }
             // Empty if the day's summary hasn't been published yet.
@@ -114,7 +111,7 @@ nonisolated public struct LiveCryptoService: CryptoServiceProtocol {
             if days.count == 2 { break }
         }
         guard let latest = days.first else {
-            if let lastTemporaryError { throw lastTemporaryError }
+            if let offlineError { throw offlineError }
             return [:]
         }
         let previous = days.dropFirst().first ?? [:]
