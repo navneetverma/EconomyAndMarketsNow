@@ -36,6 +36,21 @@ private final class StubLoader: HTTPDataLoader, @unchecked Sendable {
     }
 }
 
+/// A settable clock for freshness tests.
+private final class TestClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current: Date
+
+    init(_ start: Date) {
+        current = start
+    }
+
+    var now: Date {
+        get { lock.withLock { current } }
+        set { lock.withLock { current = newValue } }
+    }
+}
+
 struct CachingHTTPClientTests {
     private let endpoint = Endpoint<Payload>(path: "/v1/thing")
     private let cache = InMemoryResponseCache()
@@ -102,6 +117,47 @@ struct CachingHTTPClientTests {
             try await client.send(endpoint)
         }
         #expect(await cache.count == 0)
+    }
+
+    @Test func recentSavedValueIsReusedWithoutTheNetwork() async throws {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let loader = StubLoader([.success(body(1)), .success(body(2))])
+        let clock = TestClock(start)
+        let client = CachingHTTPClient(loader: loader, cache: cache, maxAge: 300, now: { clock.now })
+
+        _ = try await client.send(endpoint)
+        clock.now = start.addingTimeInterval(299)
+        #expect(try await client.send(endpoint) == Payload(value: 1))
+        #expect(loader.callCount == 1)
+    }
+
+    @Test func expiredSavedValueIsRequestedAgain() async throws {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let loader = StubLoader([.success(body(1)), .success(body(2))])
+        let clock = TestClock(start)
+        let client = CachingHTTPClient(loader: loader, cache: cache, maxAge: 300, now: { clock.now })
+
+        _ = try await client.send(endpoint)
+        clock.now = start.addingTimeInterval(300)
+        #expect(try await client.send(endpoint) == Payload(value: 2))
+        #expect(loader.callCount == 2)
+    }
+
+    @Test func rateLimitAfterExpiryIsStillReported() async throws {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let clock = TestClock(start)
+        let client = CachingHTTPClient(
+            loader: StubLoader([.success(body(1)), .failure(NetworkError.rateLimited)]),
+            cache: cache,
+            maxAge: 300,
+            now: { clock.now }
+        )
+
+        _ = try await client.send(endpoint)
+        clock.now = start.addingTimeInterval(600)
+        await #expect(throws: NetworkError.rateLimited) {
+            try await client.send(endpoint)
+        }
     }
 
     @Test func corruptSavedEntryIsIgnored() async {

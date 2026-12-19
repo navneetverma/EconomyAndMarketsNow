@@ -109,7 +109,7 @@ Five Federal Reserve datasets, each with a list of recent observations and a det
 - A button to clear saved data.
 
 ### Works offline
-Every successful API response is saved on the device as a file in the app's Caches folder. Each load tries the network first; if you're offline, the app shows the last saved data instead. Other failures, such as going over the API's rate limit, are shown as errors.
+Every successful API response is saved on the device as a file in the app's Caches folder. A response saved in the last 5 minutes is reused without contacting the server, so moving between pages doesn't use up the API's per-minute request limit. Older data is requested again; if you're offline, the app shows the last saved data instead. Other failures, such as going over the API's rate limit, are shown as errors.
 
 ## Requirements
 - Xcode 26 or later
