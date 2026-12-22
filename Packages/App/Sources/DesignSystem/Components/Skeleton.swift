@@ -9,11 +9,13 @@ import SwiftUI
 
 extension View {
     /// Shows this view as a loading skeleton: text and images become rounded gray blocks
-    /// with a soft shimmer passing over them, and the view stops responding to touches.
+    /// with a soft shimmer passing over them, the view stops responding to touches, and
+    /// VoiceOver skips the sample values.
     ///
     /// Build the skeleton from the real layout filled with placeholder values, so it has
-    /// the same shape as the content that replaces it. The shimmer is turned off when
-    /// Reduce Motion is on (WCAG 2.3.3).
+    /// the same shape as the content that replaces it. Apply it to row content rather than
+    /// a whole `List`, so the list's background and navigation title stay as they are.
+    /// The shimmer is turned off when Reduce Motion is on (WCAG 2.3.3).
     ///
     /// - Parameter isActive: `false` shows the view normally. The view keeps its identity
     ///   either way, so switching doesn't rebuild it.
@@ -42,6 +44,7 @@ private struct SkeletonModifier: ViewModifier {
                 }
         }
         .allowsHitTesting(!isActive)
+        .accessibilityHidden(isActive)
     }
 
     /// A brighter band sliding from left to right, starting and ending off-screen.
@@ -67,7 +70,7 @@ private struct SkeletonModifier: ViewModifier {
                 Spacer()
                 Text(verbatim: "231.42")
             }
+            .skeleton()
         }
     }
-    .skeleton()
 }

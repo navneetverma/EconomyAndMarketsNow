@@ -23,6 +23,8 @@ struct StockDetailView: View {
         LoadStateView(viewModel.state, retry: { await viewModel.load() }) { detail in
             StockDetailList(equity: viewModel.equity, detail: detail)
                 .refreshable { await viewModel.load() }
+        } placeholder: {
+            MarketDetailPlaceholder(name: viewModel.equity.name, sessionTitle: "Session")
         }
         .navigationTitle(viewModel.equity.ticker)
         .task(id: apiKeyRevision) { await viewModel.loadIfNeeded() }

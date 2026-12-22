@@ -50,12 +50,13 @@ public struct MarketQuoteRow: View {
                 Spacer(minLength: Spacing.small)
             }
             VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: Spacing.xSmall) {
-                Text(formattedPrice ?? "—")
+                // While loading, a price-sized sample sets the skeleton block's width.
+                Text(isLoading ? "000.00" : formattedPrice ?? "—")
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
                 ChangePill(percent: changePercent)
             }
-            .redacted(reason: isLoading ? .placeholder : [])
+            .skeleton(isLoading)
         }
         .padding(.vertical, Spacing.xSmall)
         // One VoiceOver element per row, read as a sentence (WCAG 1.3.1, 4.1.2):
@@ -82,16 +83,56 @@ public struct MarketQuoteRow: View {
     }
 }
 
-/// A spinner shown over a watchlist while its first quotes load.
-/// Pull-to-refresh keeps the system refresh indicator instead, since quotes are already on screen.
-public struct QuotesLoadingIndicator: View {
-    public init() {}
+/// The layout of a stock or crypto detail screen filled with sample values,
+/// shown as a skeleton while the quote and price history load.
+public struct MarketDetailPlaceholder: View {
+    private let name: String?
+    private let sessionTitle: LocalizedStringKey
+
+    /// - Parameters:
+    ///   - name: The asset's name, if known.
+    ///   - sessionTitle: The header of the session stats section, matching the loaded screen.
+    public init(name: String?, sessionTitle: LocalizedStringKey) {
+        self.name = name
+        self.sessionTitle = sessionTitle
+    }
+
+    private var placeholderValue: some View {
+        Text(verbatim: "000.00").skeleton()
+    }
 
     public var body: some View {
-        ProgressView("Loading Prices")
-            .controlSize(.large)
-            .padding(Spacing.large)
-            .background(.regularMaterial, in: .rect(cornerRadius: 16))
+        List {
+            Section {
+                MarketQuoteHeader(name: name ?? "Company Name", price: 100, changePercent: nil)
+                    .skeleton()
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(.quaternary)
+                    .frame(height: 180)
+                    .padding(.vertical, Spacing.small)
+                    .skeleton()
+            }
+
+            // Stat titles are known up front, so only the values are skeletons.
+            Section(sessionTitle) {
+                StatRow("Open") { placeholderValue }
+                StatRow("High") { placeholderValue }
+                StatRow("Low") { placeholderValue }
+                StatRow("Previous Close") { placeholderValue }
+                StatRow("Volume") { placeholderValue }
+            }
+
+            Section("Daily Closes") {
+                ForEach(0..<8, id: \.self) { _ in
+                    LabeledContent {
+                        Text(verbatim: "000.00")
+                    } label: {
+                        Text(verbatim: "Dec 00, 2026")
+                    }
+                    .skeleton()
+                }
+            }
+        }
     }
 }
 
@@ -164,5 +205,19 @@ public struct DailyClosesSection: View {
                 }
             }
         }
+    }
+}
+
+#Preview("Detail Skeleton") {
+    NavigationStack {
+        MarketDetailPlaceholder(name: "Apple Inc.", sessionTitle: "Session")
+            .navigationTitle("AAPL")
+    }
+}
+
+#Preview("Watchlist Row Skeleton") {
+    List {
+        MarketQuoteRow(symbol: "AAPL", name: "Apple Inc.", price: nil, changePercent: nil, isLoading: true)
+        MarketQuoteRow(symbol: "MSFT", name: "Microsoft Corporation", price: nil, changePercent: nil, isLoading: true)
     }
 }

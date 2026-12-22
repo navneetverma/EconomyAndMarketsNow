@@ -23,6 +23,8 @@ struct CryptoDetailView: View {
         LoadStateView(viewModel.state, retry: { await viewModel.load() }) { detail in
             CryptoDetailList(asset: viewModel.asset, detail: detail)
                 .refreshable { await viewModel.load() }
+        } placeholder: {
+            MarketDetailPlaceholder(name: viewModel.asset.name, sessionTitle: "Today (UTC)")
         }
         .navigationTitle(viewModel.asset.symbol)
         .task(id: apiKeyRevision) { await viewModel.loadIfNeeded() }

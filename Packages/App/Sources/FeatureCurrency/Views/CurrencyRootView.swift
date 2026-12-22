@@ -25,6 +25,12 @@ public struct CurrencyRootView: View {
                 MajorPairsSection(quotes: quotes)
             }
             .refreshable { await viewModel.loadQuotes() }
+        } placeholder: {
+            // The converter works independently of the pair quotes, so it stays usable.
+            List {
+                ConverterSection(viewModel: viewModel)
+                MajorPairsSection(quotes: MajorPairsSection.placeholderQuotes, isPlaceholder: true)
+            }
         }
         .navigationTitle("Currency")
         .task(id: apiKeyRevision) { await viewModel.loadIfNeeded() }
@@ -84,19 +90,15 @@ private struct ConversionResult: View {
         case .idle:
             EmptyView()
         case .loading:
-            ProgressView()
+            ConversionSummary(conversion: ConversionSummary.placeholder)
+                .skeleton()
+                .overlay {
+                    Color.clear
+                        .accessibilityElement()
+                        .accessibilityLabel(Text("Converting"))
+                }
         case .loaded(let conversion):
-            VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                Text("\(conversion.amount.priceFormatted()) \(conversion.from) =")
-                    .foregroundStyle(.detailText)
-                Text("\(conversion.converted.priceFormatted(fractionDigits: 4)) \(conversion.to)")
-                    .font(.title2.weight(.semibold))
-                    .monospacedDigit()
-                Text("1 \(conversion.from) = \(conversion.rate.priceFormatted(fractionDigits: conversion.rate >= 1 ? 4 : 6)) \(conversion.to)")
-                    .font(.footnote)
-                    .monospacedDigit()
-                    .foregroundStyle(.detailText)
-            }
+            ConversionSummary(conversion: conversion)
         case .failed(let failure):
             switch failure {
             case .missingAPIKey:
@@ -110,8 +112,35 @@ private struct ConversionResult: View {
     }
 }
 
+private struct ConversionSummary: View {
+    /// Sample values for the loading skeleton.
+    static let placeholder = CurrencyConversion(from: "USD", to: "EUR", amount: 100, rate: 1, quotedAt: nil)
+
+    let conversion: CurrencyConversion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+            Text("\(conversion.amount.priceFormatted()) \(conversion.from) =")
+                .foregroundStyle(.detailText)
+            Text("\(conversion.converted.priceFormatted(fractionDigits: 4)) \(conversion.to)")
+                .font(.title2.weight(.semibold))
+                .monospacedDigit()
+            Text("1 \(conversion.from) = \(conversion.rate.priceFormatted(fractionDigits: conversion.rate >= 1 ? 4 : 6)) \(conversion.to)")
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(.detailText)
+        }
+    }
+}
+
 private struct MajorPairsSection: View {
+    /// One sample row per major pair for the loading skeleton.
+    static let placeholderQuotes = CurrencyPair.majors.map {
+        CurrencyPairQuote(pair: $0, close: 1, open: 1, date: .distantPast)
+    }
+
     let quotes: [CurrencyPairQuote]
+    var isPlaceholder = false
 
     var body: some View {
         Section {
@@ -124,12 +153,22 @@ private struct MajorPairsSection: View {
                         .monospacedDigit()
                     ChangeBadge(percent: quote.changePercent)
                 }
+                .skeleton(isPlaceholder)
             }
         } header: {
             Text("Major Pairs")
         } footer: {
             Text("Previous session close.")
         }
+    }
+}
+
+#Preview("Loading") {
+    NavigationStack {
+        List {
+            MajorPairsSection(quotes: MajorPairsSection.placeholderQuotes, isPlaceholder: true)
+        }
+        .navigationTitle("Currency")
     }
 }
 

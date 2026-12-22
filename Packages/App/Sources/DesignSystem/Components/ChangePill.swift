@@ -16,6 +16,8 @@ public struct ChangePill: View {
         self.percent = percent
     }
 
+    @Environment(\.redactionReasons) private var redactionReasons
+
     public var body: some View {
         Text(label)
             .font(.subheadline.weight(.semibold))
@@ -25,9 +27,16 @@ public struct ChangePill: View {
             .frame(minWidth: 76, alignment: .trailing)
             .padding(.horizontal, Spacing.small)
             .padding(.vertical, Spacing.xSmall)
-            // Darker fills keep white text at ≥ 4.5:1 (WCAG 1.4.3).
-            .background(MarketColor.fillForChange(percent), in: .rect(cornerRadius: 6))
+            .background(fill, in: .rect(cornerRadius: 6))
             .accessibilityLabel(Text(Self.spokenDescription(for: percent)))
+    }
+
+    /// Darker fills keep white text at ≥ 4.5:1 (WCAG 1.4.3). As a loading skeleton,
+    /// a light fill matches the other placeholder blocks.
+    private var fill: AnyShapeStyle {
+        redactionReasons.contains(.placeholder)
+            ? AnyShapeStyle(.quaternary)
+            : AnyShapeStyle(MarketColor.fillForChange(percent))
     }
 
     private var label: String {

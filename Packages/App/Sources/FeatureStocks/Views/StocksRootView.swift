@@ -88,9 +88,8 @@ private struct WatchlistView: View {
             }
         }
         .overlay {
-            if viewModel.isLoadingQuotes {
-                QuotesLoadingIndicator()
-            } else if viewModel.filteredEquities.isEmpty && viewModel.lookupSymbol == nil {
+            // While quotes load, the rows themselves show as skeletons.
+            if viewModel.filteredEquities.isEmpty && viewModel.lookupSymbol == nil {
                 ContentUnavailableView.search(text: viewModel.searchText)
             }
         }
